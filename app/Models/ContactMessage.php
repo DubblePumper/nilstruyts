@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ContactMailStatus;
 use Database\Factories\ContactMessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable(['name', 'email', 'message'])]
-#[Hidden(['name', 'email', 'message'])]
+#[Hidden(['name', 'email', 'message', 'mail_id'])]
 class ContactMessage extends Model
 {
     /** @use HasFactory<ContactMessageFactory> */
@@ -32,6 +33,9 @@ class ContactMessage extends Model
             'name' => 'encrypted',
             'email' => 'encrypted',
             'message' => 'encrypted',
+            'mail_status' => ContactMailStatus::class,
+            'mail_due_at' => 'datetime',
+            'mail_attempts' => 'integer',
         ];
     }
 }

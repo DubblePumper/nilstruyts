@@ -11,11 +11,12 @@ function setupService(select) {
     const trigger = document.querySelector('#service-trigger');
     const label = trigger.querySelector('span');
     const menu = document.querySelector('#service-options');
+    const icons = document.querySelector('#service-icons').content.children;
     const items = Array.from(select.options, (option, index) => {
         const item = document.createElement('li');
         item.id = 'contact-option-' + index;
         item.setAttribute('role', 'option');
-        item.textContent = option.label;
+        item.append(icons[index].cloneNode(true), option.label);
         item.addEventListener('click', () => choose(index));
         menu.append(item);
         return item;
@@ -25,7 +26,7 @@ function setupService(select) {
     let timer;
 
     function sync() {
-        label.textContent = select.selectedOptions[0].label;
+        label.replaceChildren(icons[select.selectedIndex].cloneNode(true), select.selectedOptions[0].label);
         trigger.classList.toggle('contact-empty', !select.value);
         items.forEach((item, index) => item.setAttribute('aria-selected', String(index === select.selectedIndex)));
     }
@@ -33,14 +34,15 @@ function setupService(select) {
     function highlight(index) {
         if (menu.hidden) {
             const rect = trigger.getBoundingClientRect();
-            menu.classList.toggle('contact-above', rect.bottom > innerHeight / 2);
+            const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+            menu.classList.toggle('contact-above', rect.top - headerBottom > innerHeight - rect.bottom);
             menu.hidden = false;
             trigger.setAttribute('aria-expanded', 'true');
         }
         active = Math.max(0, Math.min(index, items.length - 1));
         items.forEach((item, i) => item.classList.toggle('contact-active', i === active));
         trigger.setAttribute('aria-activedescendant', items[active].id);
-        items[active].scrollIntoView({block: 'nearest'});
+        items[active].scrollIntoView({block: 'nearest', behavior: 'instant'});
     }
 
     function close() {
@@ -57,7 +59,16 @@ function setupService(select) {
         trigger.focus({preventScroll: true});
     }
 
-    trigger.addEventListener('click', () => menu.hidden ? highlight(select.selectedIndex) : close());
+    // Keep focus on the combobox until click. Otherwise main receives focus
+    // on mousedown and the outside-focus handler hides the option too early.
+    menu.addEventListener('mousedown', event => {
+        if (event.button === 0 && event.target.closest('[role="option"]')) event.preventDefault();
+    });
+    trigger.addEventListener('click', () => {
+        trigger.focus({preventScroll: true});
+        if (menu.hidden) highlight(select.selectedIndex);
+        else close();
+    });
     trigger.addEventListener('keydown', event => {
         if (event.ctrlKey || event.metaKey) return;
         const index = menu.hidden ? select.selectedIndex : active;
@@ -83,7 +94,7 @@ function setupService(select) {
                 clearTimeout(timer);
                 search += event.key.toLocaleLowerCase('nl');
                 timer = setTimeout(() => { search = ''; }, 600);
-                const match = items.findIndex(item => item.textContent.toLocaleLowerCase('nl').startsWith(search));
+                const match = items.findIndex(item => item.textContent.trim().toLocaleLowerCase('nl').startsWith(search));
                 if (match >= 0) highlight(match);
             }
         }
@@ -110,6 +121,7 @@ function setupCalendar(input, calendar) {
     const dayLabel = dateFormat({dateStyle: 'full'});
     const monthLabel = dateFormat({month: 'long', year: 'numeric'});
     const valueLabel = dateFormat({dateStyle: 'long'});
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // Compare date-only values in UTC so a visitor's time zone never shifts the Brussels date.
     const today = new Date(input.min);
     const last = new Date('9999-12-31');
@@ -127,7 +139,16 @@ function setupCalendar(input, calendar) {
     }
 
     function render(date, focusDay = true) {
+        const direction = date < cursor ? -1 : 1;
         cursor = date < today ? today : date > last ? last : date;
+        const title = monthLabel.format(cursor);
+        if (calendar.open && heading.textContent === title) {
+            const day = grid.querySelector(`[data-date="${cursor.toISOString().slice(0, 10)}"]`);
+            grid.querySelector('[tabindex="0"]').tabIndex = -1;
+            day.tabIndex = 0;
+            day.focus();
+            return;
+        }
         const year = cursor.getUTCFullYear();
         const month = cursor.getUTCMonth();
         const first = new Date(Date.UTC(year, month, 1));
@@ -137,8 +158,7 @@ function setupCalendar(input, calendar) {
         const focusWasPrevious = document.activeElement === previous;
         const focusWasNext = document.activeElement === next;
 
-        const title = monthLabel.format(cursor);
-        if (heading.textContent !== title) heading.textContent = title;
+        heading.textContent = title;
         previous.disabled = first <= today;
         next.disabled = year === 9999 && month === 11;
         grid.replaceChildren();
@@ -166,6 +186,12 @@ function setupCalendar(input, calendar) {
         if (focusDay || (focusWasPrevious && previous.disabled) || (focusWasNext && next.disabled)) {
             grid.querySelector('[tabindex="0"]').focus();
         }
+        if (calendar.open && !reducedMotion.matches) {
+            grid.animate?.([
+                {opacity: .6, transform: `translateX(${direction * 8}px)`},
+                {opacity: 1, transform: 'none'},
+            ], {duration: 155, easing: 'ease-out'});
+        }
     }
 
     function changeMonth(amount, focusDay) {
@@ -176,10 +202,13 @@ function setupCalendar(input, calendar) {
     }
 
     trigger.addEventListener('click', () => {
+        render(input.value ? new Date(input.value) : today, false);
         calendar.showModal();
-        render(input.value ? new Date(input.value) : today);
+        grid.querySelector('[tabindex="0"]').focus();
     });
-    calendar.addEventListener('close', () => trigger.focus({preventScroll: true}));
+    calendar.addEventListener('close', () => {
+        if (document.activeElement === document.body) trigger.focus({preventScroll: true});
+    });
     calendar.addEventListener('click', event => {
         if (event.target !== calendar) return;
         const rect = calendar.getBoundingClientRect();
@@ -215,7 +244,43 @@ function setupCalendar(input, calendar) {
     enhance(input, trigger);
 }
 
+function setupCounter(message) {
+    const counter = document.querySelector('#message-count');
+    const count = counter.querySelector('[data-count]');
+    const progress = counter.querySelector('progress');
+    const description = counter.querySelector('[data-count-description]');
+    const status = document.querySelector('[data-count-status]');
+    const limit = message.maxLength;
+    progress.max = limit;
+    let previousRemaining = limit;
+
+    function update() {
+        const used = message.value.length;
+        const remaining = limit - used;
+        count.textContent = `${used} / ${limit}`;
+        progress.value = used;
+        description.textContent = `${used} van ${limit} tekens gebruikt.`;
+        counter.classList.toggle('contact-limit', remaining <= 100);
+        if ([100, 25, 0].some(threshold => previousRemaining > threshold && remaining <= threshold)) {
+            status.textContent = remaining > 0
+                ? `Nog ${remaining} ${remaining === 1 ? 'teken' : 'tekens'} beschikbaar.`
+                : 'Het maximum is bereikt.';
+        } else if (remaining > previousRemaining) {
+            status.textContent = '';
+        }
+        previousRemaining = remaining;
+    }
+
+    message.setAttribute('aria-describedby', [message.getAttribute('aria-describedby'), counter.id].filter(Boolean).join(' '));
+    message.addEventListener('input', update);
+    window.addEventListener('pageshow', update);
+    update();
+    counter.hidden = false;
+}
+
 const service = document.querySelector('#service_id');
 if (service) setupService(service);
 const calendar = document.querySelector('#contact-calendar');
 if (calendar?.showModal) setupCalendar(document.querySelector('#preferred_date'), calendar);
+const message = document.querySelector('.contact-form #message');
+if (message) setupCounter(message);

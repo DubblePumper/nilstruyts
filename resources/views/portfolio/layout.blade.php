@@ -4,27 +4,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
-    @php($preview = Str::limit($description, 159, '…', preserveWords: true))
     <meta name="description" content="{{ $preview }}">
     <link rel="canonical" href="{{ $canonical }}">
-    @isset($category)<meta name="robots" content="noindex,follow">@endisset
-    <meta name="theme-color" content="#0e0e0e">
+    <meta name="author" content="Nils Truyts">
+    <meta name="robots" content="{{ isset($category) ? 'noindex,follow' : 'index,follow,max-image-preview:large' }}">
+    <meta name="theme-color" content="#111214">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/icon-192.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/fonts/manrope.css">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $settings->brand }}">
     <meta property="og:locale" content="nl_BE">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $preview }}">
     <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:image" content="{{ url($image ?? '/images/golden-hour.webp') }}">
+    <meta property="og:image" content="{{ $shareImage }}">
+    <meta property="og:image:alt" content="{{ $shareAlt }}">
+    @if (empty($project->image))
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    @endif
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $preview }}">
-    <meta name="twitter:image" content="{{ url($image ?? '/images/hero.webp') }}">
+    <meta name="twitter:image" content="{{ $shareImage }}">
+    <meta name="twitter:image:alt" content="{{ $shareAlt }}">
     @isset($schema)
         <script type="application/ld+json">{!! Illuminate\Support\Js::encode($schema) !!}</script>
     @endisset
@@ -47,7 +52,7 @@
             <a href="{{ route('home') }}#diensten">Diensten</a>
             <a href="{{ route('home') }}#over">Over mij</a>
         </nav>
-        <a href="{{ route('home') }}#contact" class="contact-link"><span>Samenwerken</span> <x-icon name="external"/></a>
+        <a href="{{ route('home') }}#contact" class="contact-link">Contact</a>
     </div>
 </header>
 <main id="inhoud" tabindex="-1">
@@ -55,7 +60,8 @@
 </main>
 <footer class="shell flex flex-wrap items-center justify-between gap-5">
     <span>© {{ now()->year }} {{ $settings->brand }}</span>
-    <div class="flex flex-wrap items-center gap-6">
+    <div class="flex flex-wrap items-center gap-3 sm:gap-6">
+        <x-social-links :profiles="$profiles"/>
         <a href="{{ route('privacy') }}">Privacy</a>
         <a href="{{ route('admin.index') }}">Beheer</a>
         <a class="circle go-top" href="#top" aria-label="Naar boven"><x-icon name="arrow" class="-rotate-90"/></a>

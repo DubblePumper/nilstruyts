@@ -1,28 +1,23 @@
 <dialog id="montage" class="montage" aria-labelledby="montage-title">
     <div class="montage-bar">
-        <div>
-            <p id="montage-title" class="montage-label">Fotomontage</p>
-            <small data-montage-credit>AI-sfeerbeelden</small>
-        </div>
+        <p id="montage-title" class="montage-label">Fotomontage</p>
         <button type="button" class="montage-close" data-montage-close>
             Sluiten <x-icon name="close"/>
         </button>
     </div>
 
     <div class="montage-stage" aria-live="polite" aria-atomic="true">
-        @foreach ([null, ...$spotlights] as $entry)
-            @php($frameImage = $entry?->image ?? '/images/golden-hour.webp')
-            @php($frameTitle = $entry?->title ?? $settings->tagline)
-            <figure class="montage-frame" aria-hidden="true" @if (Str::startsWith($frameImage, '/images/')) data-ai @endif>
-                <x-picture :src="$frameImage" sizes="(orientation: portrait) 145vh, 100vw"/>
+        @foreach ($spotlights as $entry)
+            <figure class="montage-frame" aria-hidden="true">
+                <x-picture :src="$entry->image" sizes="(orientation: portrait) 145vh, 100vw"/>
                 <figcaption>
                     <p class="montage-label">
                         <span>0{{ $loop->iteration }}</span>
-                        {{ $entry?->category ?? $settings->brand }}
-                        @if ($entry?->year) · {{ $entry->year }} @endif
+                        {{ $entry->category }}
+                        @if ($entry->year) · {{ $entry->year }} @endif
                     </p>
-                    <p @class(['montage-title', 'montage-long' => Str::length($frameTitle) > 29])>
-                        <span>{{ $frameTitle }}</span>
+                    <p @class(['montage-title', 'montage-long' => Str::length($entry->title) > 29])>
+                        <span>{{ $entry->title }}</span>
                     </p>
                 </figcaption>
             </figure>
@@ -44,7 +39,6 @@
         <div class="montage-timeline">
             <div class="montage-track" aria-hidden="true">
                 @foreach ($spotlights as $entry)<span></span>@endforeach
-                <span></span>
             </div>
             <input type="range" min="0" step="0.1" value="0" aria-label="Positie in de fotomontage">
         </div>

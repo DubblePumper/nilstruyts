@@ -1,25 +1,19 @@
-@font-face {
-    font-family: Anton;
-    src: url('/fonts/anton.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
 @media (forced-colors: none) {
     * {
-        scrollbar-color: #ff702e #171614;
+        scrollbar-color: #1290ff #111214;
     }
 
     @supports selector(::-webkit-scrollbar) {
         * { scrollbar-color: auto; }
         ::-webkit-scrollbar { width: 13px; height: 13px; }
-        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: #171614; }
+        ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: #111214; }
         ::-webkit-scrollbar-thumb {
-            background: #ff702e;
-            border: 3px solid #171614;
-            border-radius: 1rem;
+            background: linear-gradient(180deg, #51b7ff, #1290ff 35%, #0879de);
+            min-height: 3rem;
+            border: 3px solid #111214;
+            border-radius: .45rem;
         }
-        ::-webkit-scrollbar-thumb:hover { background: #ffad79; }
+        ::-webkit-scrollbar-thumb:hover { background: #71beff; }
+        ::-webkit-scrollbar-thumb:active { background: #c4e6ff; }
     }
 }

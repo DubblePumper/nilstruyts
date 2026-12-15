@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ContactRequest;
 use App\Models\ContactMessage;
 use App\Models\Service;
+use App\Support\ContactMailStatus;
+use App\Support\RasendoMail;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 
 class ContactController extends Controller
 {
@@ -22,7 +25,14 @@ class ContactController extends Controller
         if ($preferences) {
             $contact['message'] = implode("\n", $preferences)."\n\n".$contact['message'];
         }
-        ContactMessage::create($contact);
+        $inquiry = new ContactMessage($contact);
+        if (RasendoMail::configured()) {
+            $inquiry->mail_id = (string) Str::uuid();
+            $inquiry->mail_status = ContactMailStatus::Pending;
+            $inquiry->mail_attempts = 0;
+            $inquiry->mail_due_at = now();
+        }
+        $inquiry->save();
 
         return redirect(route('home').'#contact', 303)
             ->with('received', 'Bedankt! Je bericht is ontvangen. Ik neem contact met je op via e-mail.');

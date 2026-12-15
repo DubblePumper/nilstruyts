@@ -1,0 +1,43 @@
+.chapters {display: none}
+@media (min-width: 64rem) and (min-height: 34rem) {
+    .chapters {
+        position: fixed; z-index: 4; right: max(.45rem, calc(var(--gutter) * .5 - 1.15rem));
+        top: calc(50% + 1.7rem); transform: translateY(-50%);
+        height: clamp(17rem, 41vh, 26rem); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ruler-track {
+        pointer-events: none; position: absolute; right: 0; width: .44rem; top: 1.25rem; bottom: 1.25rem;
+        background: repeating-linear-gradient(#a7bdd359 0 1px, transparent 1px 5px);
+    }
+    .ruler-track span {
+        background: var(--blue); box-shadow: 0 0 8px #149dff82; width: 1.1rem; height: 2px;
+        position: absolute; right: 0; top: 0; transform: translateY(-50%);
+    }
+    .chapters a {
+        font: .7rem var(--mono); display: flex; justify-content: left; align-items: center;
+        position: relative; width: 2.45rem; height: 2.5rem; color: #b6bfca;
+    }
+    .chapters a[aria-current], .chapters a:is(:hover,:focus-visible) {color: var(--color-accent)}
+    .chapters a span {
+        position: absolute; right: calc(100% + .35rem); background: #101318; font: 600 .85rem var(--font-sans);
+        opacity: 0; transform: translateX(.35rem); transition: opacity .16s, transform .2s;
+        border: 1px solid #ffffff30; border-radius: .24rem; padding: .5rem .85rem; white-space: nowrap; pointer-events: none;
+    }
+    .chapters a:is(:hover,:focus-visible) span {opacity: 1; transform: none}
+}
+.finder {
+    --corner: linear-gradient(currentColor, currentColor);
+    position: absolute; pointer-events: none; color: white; border-radius: 0;
+    background:
+        var(--corner) left top, var(--corner) left top,
+        var(--corner) right top, var(--corner) right top,
+        var(--corner) left bottom, var(--corner) left bottom,
+        var(--corner) right bottom, var(--corner) right bottom;
+    background-size: 15px 1px, 1px 15px;
+    background-repeat: no-repeat;
+}
+.finder {inset: .75rem; opacity: 0; transform: scale(.93); transition: opacity .24s, transform .34s var(--ease-shot)}
+.work:is(:hover,:focus-visible) .finder {opacity: .9; transform: scale(1)}
+.work:is(:hover,:focus-visible) .type {transform: translate(.3rem,.3rem)}
+.work .type {transition: transform .3s var(--ease-shot)}
+.is-list .finder {display: none}

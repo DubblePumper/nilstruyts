@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Project;
 use App\Models\Setting;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Tests\TestCase;
 
 class PublicPortfolioTest extends TestCase
@@ -32,9 +34,107 @@ class PublicPortfolioTest extends TestCase
             ->assertSee('href="/favicon.png"', false)->assertSee('name="_token"', false)
             ->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'DENY');
         $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
-        $this->get('/privacy')->assertOk()->assertSee('Cookies');
+        $this->get('/privacy')->assertOk()->assertSee('Cookies')
+            ->assertDontSeeText(['Fotostudio', 'fotostudio', 'werkbeeld', 'Diafragma', 'kleurcorrectie']);
         $this->get('/beheer/inloggen')->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_v4_header_lists_the_disciplines_and_reserves_the_montage_for_published_work(): void
+    {
+        $this->seed();
+        $this->get('/')->assertOk()
+            ->assertSeeText('Foto • Video • Film • Liveproductie')
+            ->assertSeeText('Videograaf, cameramaker en editor. Van live sport tot documentaire en creatieve filmprojecten.')
+            ->assertDontSeeText(['Film · Video · Liveproductie', 'Fotostudio', 'fotostudio', 'Diafragma', 'kleurcorrectie'])
+            ->assertDontSee(['id="studio"', 'data-studio', 'class="lens"', 'id="aperture"', 'data-aperture', 'data-grade'], false)
+            ->assertDontSee('golden-hour')->assertDontSee('data-open-montage');
+
+        Project::factory()->draft()->create(['image' => '/storage/concept.webp']);
+        Project::factory()->create(['image' => '/storage/mijn-film.webp']);
+        $this->get('/')->assertOk()->assertSee('data-open-montage')
+            ->assertSeeInOrder(['id="montage"', '/storage/mijn-film.webp', '</dialog>'], false)
+            ->assertDontSee('/storage/concept.webp');
+
+        Setting::current()->update(['tagline' => 'Mijn eigen kop', 'showreel' => 'https://vimeo.com/1234']);
+        $this->get('/')->assertOk()->assertSeeText('Mijn eigen kop')
+            ->assertSee('id="showreel"', false)->assertDontSee('data-open-montage');
+    }
+
+    public function test_social_links_and_home_schema_identify_the_same_profiles(): void
+    {
+        $this->seed();
+        $home = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
+        $graph = $this->schemaGraph($home);
+        $person = $graph->sole('@type', 'Person');
+        $this->assertSame('Nils Truyts', $person['name']);
+        $this->assertSame($person['@id'], $graph->sole('@type', 'ProfilePage')['mainEntity']['@id']);
+        $this->assertSame($person['@id'], $graph->sole('@type', 'WebSite')['publisher']['@id']);
+        $this->assertCount(4, $graph->where('@type', 'Service'));
+
+        $profiles = [
+            'instagram' => 'https://www.instagram.com/nils.tr_/',
+            'facebook' => 'https://www.facebook.com/nils.tr',
+        ];
+        foreach ($profiles as $network => $url) {
+            $this->assertContains($url, $person['sameAs']);
+            foreach (['#contact', 'footer'] as $location) {
+                $link = $home->querySelector("$location .social-links:not([hidden]) a[data-profile='$network']:not([hidden])");
+                $this->assertSame($url, $link?->getAttribute('href'));
+                $this->assertStringContainsString(ucfirst($network), $link->getAttribute('aria-label'));
+                $this->assertNotNull($link->querySelector('svg:not([hidden]) > *'));
+            }
+        }
+    }
+
+    public function test_home_social_preview_describes_the_actual_png(): void
+    {
+        $home = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
+        $meta = fn (string $property) => $home->querySelector('meta[property="og:image'.$property.'"]')?->getAttribute('content');
+        $image = $meta('');
+        $this->assertStringStartsWith(url('/').'/', $image);
+        $this->assertSame('image/png', $meta(':type'));
+        $this->assertSame('1200', $meta(':width'));
+        $this->assertSame('630', $meta(':height'));
+        $size = getimagesize(public_path(ltrim(parse_url($image, PHP_URL_PATH), '/')));
+        $this->assertSame([1200, 630, IMAGETYPE_PNG], array_slice($size, 0, 3));
+    }
+
+    public function test_project_schema_identifies_the_contributor_and_breadcrumbs(): void
+    {
+        $project = Project::factory()->create();
+        $url = route('projects.show', $project->slug);
+        $page = HTMLDocument::createFromString($this->get($url)->assertOk()->getContent(), LIBXML_NOERROR);
+        $this->assertSame($url, $page->querySelector('link[rel="canonical"]')?->getAttribute('href'));
+        $graph = $this->schemaGraph($page);
+        $person = $graph->sole('@type', 'Person');
+        $work = $graph->sole('@type', 'CreativeWork');
+        $this->assertNotEmpty($person['@id']);
+        $this->assertSame($person['@id'], $work['contributor']['@id']);
+        $this->assertNotEmpty($graph->sole('@type', 'BreadcrumbList')['itemListElement']);
+    }
+
+    public function test_only_existing_portfolio_pages_have_their_own_canonical_url(): void
+    {
+        Project::factory()->count(13)->create();
+        foreach (['/' => route('home').'/', '/?page=2' => route('home', ['page' => 2])] as $path => $url) {
+            $page = HTMLDocument::createFromString($this->get($path)->assertOk()->getContent(), LIBXML_NOERROR);
+            $this->assertSame($url, $page->querySelector('link[rel="canonical"]')?->getAttribute('href'));
+        }
+        $this->get('/?page=3')->assertNotFound();
+        $this->get('/?page[]=2')->assertNotFound();
+        $this->get('/sitemap.xml')->assertOk()->assertSee(route('home', ['page' => 2]))
+            ->assertDontSee('?page=3')->assertDontSee('categorie=')->assertSee('<lastmod>', false);
+    }
+
+    private function schemaGraph(HTMLDocument $document): Collection
+    {
+        $scripts = $document->querySelectorAll('script[type="application/ld+json"]');
+        $this->assertCount(1, $scripts);
+        $schema = json_decode($scripts->item(0)->textContent, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('https://schema.org', $schema['@context']);
+
+        return collect($schema['@graph']);
     }
 
     public function test_project_previews_end_at_word_boundaries_without_shortening_the_page_text(): void

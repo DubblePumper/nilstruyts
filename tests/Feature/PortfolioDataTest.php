@@ -39,6 +39,39 @@ class PortfolioDataTest extends TestCase
         $this->assertSame('Montage op locatie', Service::query()->firstOrFail()->title);
     }
 
+    public function test_v4_copy_replaces_only_unchanged_defaults_and_preserves_later_edits(): void
+    {
+        $migration = require database_path('migrations/2026_12_15_211506_restore_v4_default_portfolio_copy.php');
+        $original = [
+            'intro' => 'Ik ben Nils Truyts, videograaf en editor. Van live sport tot documentaire, ik verzorg het camerawerk en de montage.',
+            'about' => 'Ik ben Nils Truyts. Na vier jaar filmopleiding studeer ik nu Podium- en Eventtechnieken aan het RITCS in Brussel. Bij Eendracht Aalst sta ik achter de camera voor de livestreams van wedstrijden. Langs de zijlijn telt elke seconde. In de montagekamer neem ik juist de tijd om het ritme van een verhaal te vinden.',
+        ];
+        $v4 = [
+            'intro' => 'Videograaf, cameramaker en editor. Van live sport tot documentaire en creatieve filmprojecten.',
+            'about' => 'Ik ben Nils Truyts, student Podium- en Eventtechnieken aan het RITCS in Brussel. Na vier jaar filmopleiding bouw ik verder aan mijn ervaring in camerawerk, montage en liveproductie, onder meer bij Eendracht Aalst.',
+        ];
+
+        $this->seed();
+        $this->assertSame($v4, Setting::current()->only(['intro', 'about']));
+
+        $settings = Setting::factory()->create($original);
+        $expected = array_replace($settings->fresh()->getRawOriginal(), $v4);
+        $customIntro = Setting::factory()->create([...$original, 'intro' => $original['intro'].' Welkom!']);
+        $customAbout = Setting::factory()->create([...$original, 'about' => 'Mijn eigen tekst.']);
+
+        $migration->up();
+        $this->assertSame($expected, $settings->refresh()->getRawOriginal());
+        $this->assertSame($original['intro'].' Welkom!', $customIntro->refresh()->intro);
+        $this->assertSame($v4['about'], $customIntro->about);
+        $this->assertSame($v4['intro'], $customAbout->refresh()->intro);
+        $this->assertSame('Mijn eigen tekst.', $customAbout->about);
+
+        $settings->update(['intro' => 'Mijn nieuwe intro.']);
+        $migration->up();
+        $migration->down();
+        $this->assertSame(['intro' => 'Mijn nieuwe intro.', 'about' => $v4['about']], $settings->refresh()->only(['intro', 'about']));
+    }
+
     public function test_settings_can_be_read_before_seeding_without_a_write(): void
     {
         $settings = Setting::current();

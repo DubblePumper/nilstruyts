@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Support\PortfolioMetadata;
 use App\Support\Video;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -12,35 +13,34 @@ use Illuminate\View\View;
 
 class PortfolioController extends Controller
 {
+    private const int PER_PAGE = 12;
+
     public function index(Request $request): View
     {
         $settings = Setting::current();
         $categories = Project::published()->distinct()->orderBy('category')->pluck('category');
         $category = $request->query('categorie');
         abort_if($category !== null && ! $categories->containsStrict($category), 404);
+        $number = filter_var($request->query('page', 1), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => intdiv(PHP_INT_MAX, self::PER_PAGE)],
+        ]);
+        abort_if($number === false, 404);
 
         $projects = Project::published()
             ->when($category !== null, fn ($query) => $query->where('category', $category))
-            ->orderBy('id')->paginate(12)->appends(['categorie' => $category])->fragment('portfolio');
+            ->orderBy('id')->paginate(self::PER_PAGE, page: $number)->appends(['categorie' => $category])->fragment('portfolio');
+        abort_if($number > $projects->lastPage(), 404);
+        $services = Service::orderBy('id')->get();
 
         return view('portfolio.home', [
-            'settings' => $settings,
-            'title' => $settings->brand.' — '.$settings->tagline,
-            'description' => $settings->intro,
-            'canonical' => route('home', $projects->currentPage() > 1 ? ['page' => $projects->currentPage()] : []),
+            ...(new PortfolioMetadata($settings))->portfolio($projects, $services, $category),
             'category' => $category,
             'categories' => $categories,
             'projects' => $projects,
-            'spotlights' => Project::published()->whereNotNull('image')->orderBy('id')->limit(3)->get(),
-            'services' => Service::orderBy('id')->get(),
+            'spotlights' => Project::published()->whereNotNull('image')->whereNotLike('image', '/images/%')
+                ->orderBy('id')->limit(3)->get(),
+            'services' => $services,
             'showreel' => Video::from($settings->showreel),
-            'schema' => [
-                '@context' => 'https://schema.org',
-                '@type' => 'Person',
-                'name' => 'Nils Truyts',
-                'url' => route('home'),
-                'description' => $settings->about,
-            ],
         ]);
     }
 
@@ -52,12 +52,8 @@ class PortfolioController extends Controller
             ?? Project::published()->where('id', '<', $project->id)->orderBy('id')->first();
 
         return view('portfolio.project', [
-            'title' => $project->title.' — '.$settings->brand,
-            'description' => $project->description,
-            'canonical' => route('projects.show', $project->slug),
-            'settings' => $settings,
+            ...(new PortfolioMetadata($settings))->project($project),
             'project' => $project,
-            'image' => $project->image,
             'video' => Video::from($project->video),
             'next' => $next,
         ]);
@@ -65,20 +61,14 @@ class PortfolioController extends Controller
 
     public function privacy(): View
     {
-        $settings = Setting::current();
-
-        return view('portfolio.privacy', [
-            'title' => 'Privacy — '.$settings->brand,
-            'description' => 'Hoe Nils Truyts omgaat met je contactgegevens, cookies en externe video’s.',
-            'canonical' => route('privacy'),
-            'settings' => $settings,
-        ]);
+        return view('portfolio.privacy', (new PortfolioMetadata(Setting::current()))->privacy());
     }
 
     public function sitemap(): Response
     {
         return response()->view('portfolio.sitemap', [
-            'projects' => Project::published()->select(['id', 'slug'])->lazyById(),
+            'pages' => (int) ceil(Project::published()->count() / self::PER_PAGE),
+            'projects' => Project::published()->select(['id', 'slug', 'updated_at'])->lazyById(),
         ])->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 

@@ -4,16 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <meta name="theme-color" content="#0e0e0e">
+    <meta name="theme-color" content="#111214">
     <link rel="icon" href="/favicon.png">
-    <link rel="stylesheet" href="/fonts/manrope.css">
     <title>{{ $title }} · Portfoliobeheer</title>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body @class(['sign-in' => request()->routeIs('login')])>
 <a href="#inhoud" class="skip">Naar de inhoud</a>
-<header class="wrap masthead">
-    <a href="{{ route('home') }}" class="logo"><img src="/logo.webp" width="168" height="51" alt="Nils Truyts · Startpagina"></a>
+<header class="masthead">
+    <a href="{{ route('home') }}" class="logo"><img src="/logo.webp" width="210" height="64" alt="Nils Truyts · Startpagina"></a>
     @can('manage-portfolio')
         <nav class="tabs" aria-label="Beheer">
             <a href="{{ route('admin.index') }}" @if(request()->routeIs('admin.index', 'admin.projects.*')) aria-current="page" @endif>Projecten</a>
@@ -34,10 +33,7 @@
 </header>
 <main id="inhoud" class="wrap" tabindex="-1">
     <div class="heading">
-        <div>
-            <p class="marker">Portfoliobeheer</p>
-            <h1>{{ $title }}</h1>
-        </div>
+        <h1>{{ $heading ?? $title }}</h1>
         @yield('action')
     </div>
     @if(session('status'))

@@ -10,6 +10,6 @@
         </div>
     </div>
 @else
-    <video class="player" aria-label="{{ $title }}" poster="{{ $poster ?: '/images/hero.webp' }}" src="{{ $video->url }}" controls playsinline preload="none"></video>
+    <video class="player" aria-label="{{ $title }}" poster="{{ $poster ?: '/logo.webp' }}" src="{{ $video->url }}" controls playsinline preload="none"></video>
 @endif
 <a href="{{ $video->url }}" class="text-link mt-4" rel="noreferrer">Video rechtstreeks openen <x-icon name="external"/></a>

@@ -25,11 +25,14 @@
                 <legend>Publicatie</legend>
                 <input type="hidden" name="is_published" value="0">
                 <label class="check">
-                    <input type="checkbox" class="switch" id="is_published" name="is_published" value="1" @checked(old('is_published', $project->is_published))
+                    <input type="checkbox" role="switch" class="switch" id="is_published" name="is_published" value="1" @checked(old('is_published', $project->is_published))
                            aria-describedby="hint-is_published @error('is_published')error-is_published @enderror" @error('is_published') aria-invalid="true" @enderror>
                     Project tonen op de website
                 </label>
-                <small id="hint-is_published">Schakel dit uit om het project als concept te bewaren. Geüploade afbeeldingen hebben altijd een openbare link.</small>
+                <small id="hint-is_published">
+                    <span data-publication-hint>Schakel dit uit om het project als concept te bewaren.</span>
+                    Geüploade afbeeldingen hebben altijd een openbare link.
+                </small>
                 @error('is_published')<p class="invalid" id="error-is_published">{{ $message }}</p>@enderror
             </fieldset>
         </div>

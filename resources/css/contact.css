@@ -1,123 +1,213 @@
 #contact {
-    --contact-line: #706f6b;
-    --contact-panel: #181817;
-    --contact-raised: #222220;
-    --contact-error: #ffae91;
-    --contact-radius: .55rem;
-    --contact-shadow: 0 1.25rem 3.5rem #0009;
+    --contact-accent: var(--blue);
+    --contact-paper: var(--color-paper);
+    --contact-ink: var(--color-ink);
+    --contact-line: #697480;
+    --contact-panel: #171b21;
+    --contact-raised: #1c2430;
+    --contact-link: var(--color-accent);
+    --contact-error: #ffaaaa;
+    --contact-radius: var(--radius-frame);
+    --contact-shadow: 0 1rem 2.5rem #02071086;
+    --contact-gap: 1.45rem;
 }
 
-.contact-details {display: grid; gap: .55rem; margin-top: clamp(1.5rem, 3vw, 2.75rem); font-style: normal}
+.contact-intro {margin-top: 1.25rem; color: var(--muted); font-size: clamp(1.05rem, 1.35vw, 1.3rem)}
+.contact-details {display: grid; max-width: 24rem; margin-top: clamp(1.5rem, 3vw, 3rem); font-style: normal}
 .contact-details a {
-    display: flex; align-items: center; gap: .85rem; width: fit-content; max-width: 100%; min-height: 2.75rem;
-    font-size: clamp(1rem, 1.4vw, 1.3rem); font-weight: 600; overflow-wrap: anywhere;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem;
+    padding-block: 1rem; border-top: 1px solid var(--color-edge);
+    font-weight: 550; font-size: clamp(1rem, 1.22vw, 1.15rem); overflow-wrap: anywhere;
 }
-.contact-details .icon, .contact-trigger .icon {color: var(--color-accent)}
+.contact-details a:last-child {border-bottom: 1px solid var(--color-edge)}
+.contact-details a span span {
+    display: block; color: var(--muted); margin-bottom: .12rem;
+    font-size: .79rem; font-weight: 500; letter-spacing: .025em;
+}
+.contact-details .icon:first-child, .contact-trigger .icon, .contact-options .icon {color: var(--contact-link)}
+.contact-details .icon:last-child {width: 1rem; height: 1rem; color: var(--muted)}
+.contact-details a:is(:hover, :focus-visible) {color: var(--contact-link)}
+.contact-details a:is(:hover, :focus-visible) .icon:last-child {color: currentColor; transform: translate(2px, -2px)}
+
+.contact-details + .social-links {margin-top: 1.25rem}
+.social-links {display: flex; align-items: center; gap: .6rem}
+.social-links a {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+    color: var(--color-paper); border: 1px solid #ffffff47; border-radius: var(--radius-frame);
+}
+.social-links .icon {width: 1.5rem; height: 1.5rem}
+.social-links a:is(:hover, :focus-visible) {
+    color: var(--color-accent); border-color: var(--blue); background: #1290ff20;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .social-links a:hover .icon {transform: scale(1.08)}
+}
+@media (forced-colors: active) {
+    .social-links a {color: LinkText; border-color: LinkText}
+}
+
 .contact-form {
     container-type: inline-size; min-width: 0; align-self: start;
-    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--contact-gap);
 }
-.contact-form .pill {justify-self: start}
-.contact-fields {display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 1.25rem}
+.contact-form .pill {justify-self: start; gap: 1.6rem; padding-inline: 1.5rem}
+.contact-form .pill + .contact-hint {margin-top: -.65rem}
+.contact-fields {display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--contact-gap)}
 @container (min-width: 32rem) {
     .contact-fields {grid-template-columns: repeat(2, minmax(0, 1fr))}
+    .contact-fields > :only-child {grid-column: 1 / -1}
 }
 .contact-field {display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .6rem}
 .contact-field label {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem;
-    font-size: .9rem; font-weight: 750; line-height: 1.4;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .55rem;
+    font-size: .9rem; font-weight: 650; letter-spacing: .012em;
+    transition: color .18s;
 }
-.contact-field label span {color: var(--muted); font-size: .79rem; font-weight: 500}
+.contact-field:focus-within label {color: var(--contact-link)}
+.contact-field label span {color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: normal}
+.contact-control {position: relative}
+.contact-control::before, .contact-control::after {
+    content: ""; position: absolute; width: .8rem; height: .8rem; opacity: 0; pointer-events: none;
+    border: solid var(--contact-link); transform: scale(.4);
+    transition: opacity .16s, transform .24s var(--ease-shot);
+}
+.contact-control::before {
+    top: -4px; left: -4px; border-width: 2px 0 0 2px;
+    transform-origin: bottom right; border-top-left-radius: var(--contact-radius);
+}
+.contact-control::after {
+    bottom: -4px; right: -4px; border-width: 0 2px 2px 0;
+    transform-origin: top left; border-bottom-right-radius: var(--contact-radius);
+}
+.contact-control:focus-within::before, .contact-control:focus-within::after {opacity: 1; transform: scale(1)}
 .contact-input {
-    width: 100%; min-width: 0; min-height: 3.55rem; padding: .9rem 1rem;
-    background: var(--contact-panel); color: var(--color-paper); caret-color: var(--color-accent);
+    display: block; width: 100%; min-width: 0; min-height: 3.4rem; padding: .8rem 1rem;
+    background: var(--contact-panel); color: var(--contact-paper); caret-color: var(--contact-accent);
     border: 1px solid var(--contact-line); border-radius: var(--contact-radius);
-    font-size: 1rem; line-height: 1.55; text-align: left;
+    font: inherit; line-height: 1.5; text-align: left; scroll-margin-block: 1.5rem;
     transition: background-color .18s, border-color .18s;
 }
 textarea.contact-input {resize: vertical; min-height: 7rem}
 select.contact-input {text-overflow: ellipsis; cursor: pointer}
-.contact-input::placeholder, .contact-empty {color: var(--muted); opacity: 1}
+.contact-empty {color: var(--muted)}
 .contact-input:focus, .contact-trigger[aria-expanded=true] {
-    border-color: var(--color-accent); background: var(--contact-raised);
-    outline: 2px solid var(--color-accent); outline-offset: 2px; box-shadow: none;
+    border-color: var(--contact-accent); background: var(--contact-raised);
+    outline: 2px solid var(--contact-accent); outline-offset: 0; box-shadow: none;
 }
-.contact-hint {margin-top: -.95rem; color: var(--muted); font-size: .86rem; line-height: 1.6}
-.contact-hint a {color: var(--color-paper); text-decoration: underline; text-underline-offset: .22em}
-.contact-notice {border-left: .2rem solid var(--color-accent); background: var(--contact-panel); padding: 1rem}
+.contact-hint {color: var(--muted); font-size: .86rem; line-height: 1.6}
+.contact-fields + .contact-hint {margin-top: -.85rem}
+.contact-hint a {color: var(--contact-link); text-decoration: underline; text-underline-offset: .22em}
+.contact-notice {border-left: .2rem solid var(--contact-accent); background: var(--contact-panel); padding: 1rem}
 .contact-error {color: var(--contact-error); font-size: .9rem}
 .contact-form [aria-invalid=true] {border-color: var(--contact-error)}
 
-.contact-select {position: relative}
-.contact-trigger {display: flex; align-items: center; justify-content: space-between; gap: .7rem}
-.contact-trigger span {min-width: 0; overflow-wrap: anywhere}
-.contact-trigger[aria-expanded=true] .icon {transform: rotate(180deg)}
+.contact-message-label, .contact-count {display: flex; align-items: center; justify-content: space-between; gap: .7rem}
+.contact-message-label {flex-wrap: wrap}
+.contact-count {color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums}
+.contact-count progress {
+    --fill: var(--contact-link);
+    appearance: none; width: clamp(2rem, 12cqw, 5rem); height: .2rem; background: #384453; border: 0;
+}
+.contact-count progress::-webkit-progress-bar {background: transparent}
+.contact-count progress::-webkit-progress-value {background: var(--fill)}
+.contact-count progress::-moz-progress-bar {background: var(--fill)}
+.contact-count.contact-limit {color: var(--contact-error); font-weight: 650}
+.contact-limit progress {--fill: var(--contact-error)}
+
+.contact-trigger, .contact-trigger span {display: flex; align-items: center; gap: .7rem}
+.contact-trigger span {min-width: 0; overflow-wrap: anywhere; flex: 1}
+.contact-trigger::after {
+    content: ""; flex: none; width: .55rem; height: .55rem; margin: -.25rem .25rem 0 0;
+    border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+    transition: transform .22s var(--ease-shot);
+}
+.contact-trigger[aria-expanded=true]::after {transform: translateY(.2rem) rotate(225deg)}
+.contact-trigger .icon, .contact-options .icon {width: 1.15rem; height: 1.15rem}
 .contact-options, .contact-calendar {
-    border: 1px solid var(--contact-line); background: var(--contact-raised);
-    box-shadow: var(--contact-shadow); color: var(--color-paper);
+    border: 1px solid var(--contact-line); background: var(--contact-panel);
+    box-shadow: var(--contact-shadow); color: var(--contact-paper);
 }
 .contact-options {
-    position: absolute; z-index: 4; inset: calc(100% + .6rem) 0 auto; padding: .35rem;
-    max-height: min(17rem, 40dvh); overflow-y: auto; overscroll-behavior: contain;
+    --contact-offset: -.35rem;
+    position: absolute; z-index: 4; inset: calc(100% + .65rem) 0 auto; padding: .35rem;
+    max-height: min(18rem, 40dvh); overflow-y: auto; overscroll-behavior: contain;
     border-radius: var(--contact-radius);
 }
-.contact-options.contact-above {inset-block: auto calc(100% + .6rem)}
+.contact-options.contact-above {inset-block: auto calc(100% + .65rem); --contact-offset: .35rem}
 .contact-options [role=option] {
-    display: flex; align-items: center; justify-content: space-between; gap: .55rem;
-    padding: .72rem; min-height: 2.9rem; cursor: pointer; border-radius: .3rem;
-    font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) .85rem; align-items: center; gap: .7rem;
+    padding: .72rem .65rem; min-height: 3rem; cursor: pointer; border-radius: 4px;
+    font-size: .935rem; line-height: 1.45; overflow-wrap: anywhere; scroll-margin-block: .35rem;
+    transition: background-color .14s;
 }
-.contact-options [aria-selected=true] {font-weight: 800}
+.contact-options [aria-selected=true] {font-weight: 650; color: var(--contact-link)}
 .contact-options [aria-selected=true]::after {
-    content: ""; flex: none; width: .45rem; height: .85rem; margin-right: .25rem;
-    border: solid var(--color-accent); border-width: 0 2px 2px 0; transform: translateY(-.1rem) rotate(45deg);
+    content: ""; width: .45rem; height: .85rem; justify-self: center;
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.1rem) rotate(45deg);
 }
-.contact-options .contact-active {background: var(--color-accent); color: var(--color-ink)}
-.contact-options .contact-active::after {border-color: currentColor}
+.contact-options .contact-active {background: #103456; box-shadow: inset 3px 0 var(--contact-accent)}
 
 .contact-calendar {
+    --contact-day: clamp(2.15rem, min(11vw, 8dvh), 2.85rem);
     position: fixed; inset: 0; margin: auto; width: min(25rem, 100% - 1.5rem); max-width: none;
-    max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain;
-    background: var(--contact-panel); border-radius: 1rem; padding: clamp(.75rem, 4vw, 1.35rem);
-    font-size: .95rem; font-weight: 650;
+    max-height: calc(100dvh - 2rem); overflow: hidden auto; overscroll-behavior: contain;
+    border-radius: var(--contact-radius); padding: clamp(.75rem, 4vw, 1.35rem);
+    font-size: .95rem; font-weight: 500;
 }
-.contact-calendar::backdrop {background: #090807c9}
+.contact-calendar::backdrop {background: #050a12cc}
 .contact-calendar button {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 2.65rem; min-height: 2.65rem; border-radius: 50%;
+    min-width: 2.75rem; min-height: 2.75rem; border-radius: var(--contact-radius);
 }
-.contact-calendar button:disabled {color: #87847d; cursor: default}
-.contact-calendar button:focus-visible {outline: 2px solid var(--color-paper); outline-offset: -2px; box-shadow: none}
+.contact-calendar button:disabled {color: #8993a2; cursor: default}
+.contact-calendar button:focus-visible {outline: 2px solid var(--contact-paper); outline-offset: -2px; box-shadow: none}
 .contact-calendar-head, .contact-month, .contact-calendar-actions {
     display: flex; align-items: center; justify-content: space-between; gap: .4rem;
 }
-.contact-calendar-head {padding-bottom: .65rem; border-bottom: 1px solid var(--contact-line)}
-.contact-calendar-head h3 {
-    color: var(--color-accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-}
-.contact-month {margin-block: .85rem .55rem}
-.contact-month p {text-align: center; font-size: 1.1rem; font-weight: 800}
+.contact-calendar-head {padding-bottom: .65rem; border-bottom: 1px solid var(--color-edge)}
+.contact-calendar-head h3 {color: var(--contact-link); font-size: .94rem; font-weight: 650; letter-spacing: .01em}
+.contact-month {margin-block: .9rem .65rem}
+.contact-month p {color: var(--contact-paper); text-align: center; font-size: 1.15rem; font-weight: 700; line-height: 1.2}
 .contact-month p::first-letter {text-transform: uppercase}
-.contact-month button {border: 1px solid var(--contact-line)}
-.contact-calendar table {width: 100%; table-layout: fixed; text-align: center; font-variant-numeric: tabular-nums}
-.contact-calendar th {color: var(--muted); font-size: .78rem; padding-block: .5rem}
-.contact-calendar td {padding-block: .12rem}
-.contact-calendar td button {min-width: 0; min-height: 0; width: min(100%, 2.75rem); aspect-ratio: 1}
-.contact-calendar button[aria-current=date] {text-decoration: underline; text-underline-offset: .25em}
-.contact-calendar [aria-selected=true] button {background: var(--color-accent); color: var(--color-ink); font-weight: 800}
-.contact-calendar [aria-selected=true] button:focus-visible {outline-color: var(--color-ink); outline-offset: -4px}
-.contact-calendar-actions {flex-wrap: wrap; padding-top: .75rem; border-top: 1px solid var(--contact-line); margin-top: .8rem}
-.contact-calendar-actions button {border-radius: var(--contact-radius); padding-inline: .7rem; font-size: .9rem; font-weight: 750}
-.contact-calendar-actions [data-today] {color: var(--color-accent)}
+.contact-month button {border: 1px solid var(--contact-line); color: var(--contact-link)}
+.contact-month button:disabled {border-color: var(--color-edge)}
+.contact-calendar table {
+    width: 100%; height: calc(var(--contact-day) * 6 + 2.2rem);
+    table-layout: fixed; text-align: center; font-variant-numeric: tabular-nums;
+}
+.contact-calendar th {color: var(--muted); font-size: .78rem; height: 2.2rem; font-weight: 600}
+.contact-calendar td {vertical-align: middle}
+.contact-calendar td button {
+    min-width: 0; min-height: 0; width: min(100%, var(--contact-day)); height: var(--contact-day);
+}
+.contact-calendar button[aria-current=date] {
+    color: var(--contact-link); text-decoration: underline; text-underline-offset: .25em; font-weight: 700;
+}
+.contact-calendar [aria-selected=true] button {background: var(--contact-accent); color: var(--contact-ink); font-weight: 650}
+.contact-calendar [aria-selected=true] button:focus-visible {outline-color: var(--contact-ink); outline-offset: -4px}
+.contact-calendar-actions {flex-wrap: wrap; padding-top: .85rem; border-top: 1px solid var(--color-edge); margin-top: .8rem}
+.contact-calendar-actions button {padding-inline: .9rem; font-size: .9rem; font-weight: 650}
+.contact-calendar-actions [data-today] {color: var(--contact-link); background: #103456}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes contact-open {
+        from {opacity: 0; transform: translateY(var(--contact-offset, .5rem))}
+    }
+    @keyframes contact-backdrop {from {opacity: 0}}
+    .contact-options:not([hidden]), .contact-calendar[open] {animation: contact-open .17s var(--ease-shot)}
+    .contact-calendar[open]::backdrop {animation: contact-backdrop .17s ease-out}
+    .contact-month button:enabled:is(:hover, :focus-visible) .icon {transform: translateX(2px)}
+}
 
 @media (hover: hover) {
-    .contact-details a:hover, .contact-hint a:hover {color: var(--color-accent)}
+    .contact-hint a:hover {color: var(--contact-paper)}
     .contact-input:hover:not(:focus, [aria-invalid=true]) {border-color: var(--muted)}
-    .contact-options [role=option]:hover, .contact-calendar button:enabled:hover {
-        color: var(--color-paper); background: #41403c;
+    .contact-options [role=option]:hover, .contact-calendar button:enabled:hover:not([aria-selected=true] *) {
+        color: var(--contact-paper); background: #2a435f;
     }
 }
 @media (forced-colors: active) {
+    .contact-input:focus {outline-color: Highlight}
     .contact-options .contact-active, .contact-calendar [aria-selected=true] button {outline: 2px solid Highlight; outline-offset: -2px}
     .contact-calendar button:disabled {color: GrayText}
 }

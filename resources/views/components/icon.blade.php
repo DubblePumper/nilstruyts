@@ -3,7 +3,6 @@
     @switch($name)
         @case('grid') <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/> @break
         @case('list') <path d="M8 5h13M8 12h13M8 19h13M3 5h2M3 12h2M3 19h2"/> @break
-        @case('compare') <path d="M12 2v20M8 8l-4 4 4 4m8-8 4 4-4 4"/> @break
         @case('expand') <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/> @break
         @case('close') <path d="M5 5l14 14M19 5 5 19"/> @break
         @case('arrow') <path d="M3 12h17M13 5l7 7-7 7"/> @break
@@ -13,6 +12,14 @@
         @case('plus') <path d="M4 12h16M12 4v16"/> @break
         @case('mail') <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/> @break
         @case('phone') <path d="M4 3h4l2 5-2.5 2a16 16 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-3 1.5C10 20 4 14 2.5 6 2 4 3 3 4 3Z"/> @break
+        @case('instagram')
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4.3" stroke-width="2"/>
+            <circle cx="17.7" cy="6.4" r="1.25" fill="currentColor" stroke="none"/>
+            @break
+        @case('facebook')
+            <path fill="currentColor" stroke="none" d="M22 12a10 10 0 1 0-11.6 9.87v-7H7.86V12h2.54V9.8c0-2.52 1.5-3.9 3.8-3.9 1.1 0 2.25.2 2.25.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.55V12h2.77l-.44 2.87h-2.33v7A10 10 0 0 0 22 12Z"/>
+            @break
         @case('camera') <rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4z"/> @break
         @case('cut') <circle cx="6" cy="6" r="3.3"/><circle cx="6" cy="18" r="3.3"/><path d="M8.5 8.5 20 20M8.5 15.5 20 4"/> @break
         @case('live') <circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9m9 0a6.4 6.4 0 0 0 0-9M4.6 4.6a10.5 10.5 0 0 0 0 14.8m14.8 0a10.5 10.5 0 0 0 0-14.8"/> @break

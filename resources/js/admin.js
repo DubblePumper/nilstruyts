@@ -4,6 +4,7 @@ const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 function enhancePassword(button) {
     const input = document.getElementById(button.getAttribute('aria-controls'));
     const label = button.querySelector('span');
+    const caps = input.closest('.field').querySelector('[data-caps-lock]');
 
     function showPassword(visible) {
         input.type = visible ? 'text' : 'password';
@@ -12,6 +13,8 @@ function enhancePassword(button) {
 
     button.hidden = false;
     button.addEventListener('click', () => showPassword(input.type === 'password'));
+    input.addEventListener('keyup', event => { caps.hidden = !event.getModifierState('CapsLock'); });
+    input.addEventListener('blur', () => { caps.hidden = true; });
     input.form.addEventListener('submit', () => showPassword(false));
     window.addEventListener('pagehide', () => showPassword(false));
 }
@@ -26,6 +29,7 @@ function enhanceSuggestions(input) {
         const option = document.createElement('li');
         option.id = `${list.id}-${index}`;
         option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
         option.textContent = item.value;
         list.append(option);
         return option;
@@ -39,6 +43,15 @@ function enhanceSuggestions(input) {
     button.hidden = false;
     let active;
     let matches;
+
+    function placeList() {
+        if (list.hidden) return;
+        const bounds = input.getBoundingClientRect();
+        const top = window.visualViewport?.offsetTop ?? 0;
+        const bottom = top + (window.visualViewport?.height ?? window.innerHeight);
+        const below = bottom - bounds.bottom;
+        list.classList.toggle('above', below < list.offsetHeight + 10 && bounds.top - top > below);
+    }
 
     function expand(open) {
         list.hidden = !open;
@@ -54,9 +67,11 @@ function enhanceSuggestions(input) {
         const query = text.trim().toLocaleLowerCase('nl-BE');
         matches = options.filter(option => {
             option.hidden = !option.textContent.toLocaleLowerCase('nl-BE').includes(query);
+            option.toggleAttribute('data-current', option.textContent === input.value.trim());
             return !option.hidden;
         });
         expand(matches.length > 0);
+        placeList();
         list.scrollTop = 0;
     }
 
@@ -64,9 +79,11 @@ function enhanceSuggestions(input) {
         input.value = option.textContent;
         expand(false);
         input.focus();
+        input.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     expand(false);
+    window.visualViewport?.addEventListener('resize', placeList);
     button.addEventListener('mousedown', event => event.preventDefault());
     button.addEventListener('click', () => {
         input.focus();
@@ -104,6 +121,65 @@ function enhanceSuggestions(input) {
     });
 }
 
+function enhanceProjectPreview(card) {
+    const form = card.closest('form');
+    const cover = card.querySelector('.sample-cover');
+    const category = card.querySelector('.sample-category');
+    const title = card.querySelector('.sample-title');
+    const role = card.querySelector('.sample-role');
+    const fallback = card.querySelector('[data-fallback]');
+    const remote = card.querySelector('[data-link-notice]');
+    const saved = form.querySelector('img.preview');
+    const remove = form.querySelector('#remove_image');
+    const published = form.querySelector('#is_published');
+    const hint = form.querySelector('[data-publication-hint]');
+    const value = name => form.elements.namedItem(name).value.trim();
+
+    if (saved) cover.prepend(saved);
+
+    function refresh() {
+        category.textContent = value('category');
+        title.textContent = value('title') || 'Projecttitel';
+        role.textContent = [value('role'), value('year')].filter(Boolean).join(' · ');
+        cover.classList.toggle('with-video', value('video') !== '');
+        remote.hidden = value('image') === '';
+        if (saved) saved.hidden = remove?.checked || !remote.hidden;
+        fallback.hidden = !remote.hidden || saved?.hidden === false;
+    }
+
+    function updatePublicationHint() {
+        hint.textContent = published.checked
+            ? 'Na het opslaan is dit project openbaar.'
+            : 'Je bewaart dit project als concept.';
+    }
+
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    published.addEventListener('change', updatePublicationHint);
+    refresh();
+    updatePublicationHint();
+    card.hidden = false;
+}
+
+function preventImageConflict(field) {
+    const file = field.querySelector('input[type=file]');
+    const link = field.querySelector('input[type=url]');
+    const remove = field.querySelector('input[type=checkbox]');
+    const notice = field.querySelector('[data-conflict]');
+
+    function validate() {
+        const choices = [file.files.length, link.value.trim(), remove?.checked].filter(Boolean);
+        const warning = choices.length > 1 ? 'Kies één actie per afbeelding. Upload, vul een link in of verwijder het huidige beeld.' : '';
+        if (notice.textContent !== warning) notice.textContent = warning;
+        link.setCustomValidity(remove?.checked ? '' : warning);
+        if (remove) remove.setCustomValidity(remove.checked ? warning : '');
+    }
+
+    field.addEventListener('input', validate);
+    field.addEventListener('change', validate);
+    validate();
+}
+
 async function prepareImage(file, preview) {
     if (!supportedTypes.includes(file.type) || file.size > 20 * megabyte) {
         throw new RangeError('Kies een JPG, PNG of WebP van maximaal 20 MB.');
@@ -132,6 +208,8 @@ async function prepareImage(file, preview) {
 function enhanceUpload(container) {
     const input = container.querySelector('input[type=file]');
     const zone = container.querySelector('.dropzone');
+    const field = container.closest('[data-image-field]');
+    const cover = field.querySelector('.sample-cover');
     const status = container.querySelector('[role=status]');
     const reset = container.querySelector('button');
     const hint = container.querySelector('small');
@@ -144,13 +222,13 @@ function enhanceUpload(container) {
 
     reset.addEventListener('click', () => {
         input.value = '';
-        input.dispatchEvent(new Event('change'));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
         input.focus();
     });
 
     input.addEventListener('change', async () => {
         const file = input.files[0];
-        container.querySelector('canvas')?.remove();
+        field.querySelector('canvas')?.remove();
         reset.hidden = !file;
         input.setCustomValidity('');
         input.removeAttribute('aria-invalid');
@@ -171,7 +249,8 @@ function enhanceUpload(container) {
             }
             preview.className = 'preview';
             preview.setAttribute('aria-hidden', 'true');
-            status.before(preview);
+            if (cover) cover.prepend(preview);
+            else status.before(preview);
             const size = Math.ceil(prepared.size / 1024);
             status.textContent = `${file.name} · ${size} kB. ${prepared === file ? 'Klaar' : 'Verkleind en klaar'} om op te slaan.`;
             input.setCustomValidity('');
@@ -187,6 +266,8 @@ function enhanceUpload(container) {
 
 document.querySelectorAll('[data-password-toggle]').forEach(enhancePassword);
 document.querySelectorAll('.input-group input[list]').forEach(enhanceSuggestions);
+document.querySelectorAll('[data-project-preview]').forEach(enhanceProjectPreview);
+document.querySelectorAll('[data-image-field]').forEach(preventImageConflict);
 document.querySelectorAll('.field textarea').forEach(input => {
     const counter = input.closest('.field').querySelector('[data-counter]');
     const update = () => { counter.textContent = `${input.value.length} / ${input.maxLength}`; };

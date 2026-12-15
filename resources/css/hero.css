@@ -1,0 +1,46 @@
+.hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    background:
+        linear-gradient(0deg, #0d0e0ff5, transparent 74%),
+        radial-gradient(ellipse at 79% 28%, #112c43 0%, #101e2b 26%, transparent 62%),
+        #0b0c0e;
+    border-bottom: 1px solid var(--color-edge);
+}
+.hero-stage {
+    display: flex; align-items: center;
+    min-height: clamp(30rem, 70svh, 50rem);
+    padding-block: clamp(3.75rem, 5.5vw, 8rem);
+}
+.hero-copy {min-width: 0; width: min(100%, 58rem)}
+.hero-copy .kicker {letter-spacing: .18em; color: #129cff; font-size: clamp(.74rem, .81vw, .93rem)}
+.hero h1 {
+    font-size: clamp(3.8rem, 8.35vw, 10rem); line-height: .96; letter-spacing: -.053em;
+    font-weight: 700; margin: .25em 0 .215em -.047em; max-width: 5.8em; text-wrap: balance;
+}
+.hero h1.compact {font-size: clamp(3rem, 5.6vw, 7rem); max-width: 9em}
+.lede {
+    color: #c1c3c7; font-size: clamp(1rem, 1.1vw, 1.24rem);
+    max-width: 46em; text-wrap: balance; line-height: 1.62; margin-bottom: 1.2rem;
+}
+.hero .pill {font-size: 1.19rem; background: #1188f3}
+.hero .pill:hover {background: var(--action)}
+.play-link {padding: .8rem 1rem}
+.play-link:hover {color: var(--color-accent)}
+.hero video {position: absolute; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0}
+.hero video.is-playing {opacity: .23}
+[data-loop-toggle]:not(.playing) .icon:last-child, [data-loop-toggle].playing .icon:first-child {display: none}
+.hero-copy > * {animation: shot-rise .52s var(--ease-shot) backwards}
+.hero-copy h1 {animation-delay: .04s}
+.hero-copy .lede {animation-delay: .1s}
+.hero-copy > div {animation-delay: .16s}
+@keyframes shot-rise {from {opacity: 0; transform: translateY(14px)}}
+
+@media (max-width: 60rem) {
+    .hero .pill {font-size: 1rem; background: var(--action)}
+}
+@media (max-width: 46rem) {
+    .hero-stage {min-height: min(63svh, 34rem); padding-block: clamp(3.75rem, 12vw, 5rem)}
+    .hero h1 {font-size: min(17vw, 6.5rem); margin-block: .32em .36em}
+    .hero h1.compact {font-size: min(11.5vw, 4.25rem)}
+    .hero-copy .kicker {font-size: clamp(.61rem, 2.85vw, .76rem); letter-spacing: .14em}
+}

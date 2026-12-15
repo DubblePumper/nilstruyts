@@ -1,0 +1,18 @@
+[Unit]
+Description=Eén aanvraag van nilstruyts.be via de Rasendo-mailbox
+After=docker.service
+
+[Service]
+Type=exec
+ExecStart=/bin/sh -ec 'exec /usr/bin/docker exec -i rasendo-website-1 node --no-warnings --input-type=module --eval "$$(cat /opt/nilstruyts/mail/rasendo.mjs)"'
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+RuntimeMaxSec=30
+TimeoutStopSec=3
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+UMask=0077

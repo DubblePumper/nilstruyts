@@ -1,6 +1,6 @@
 # Nils Truyts Foto/Videografie
 
-Nederlandstalig filmportfolio met Laravel 13, Blade, SQLite, Tailwind CSS 4 en Vite. De publieke pagina’s werken ook zonder JavaScript. Met JavaScript kun je door de filmstrook vegen, de pijltjestoetsen gebruiken en projecten filteren zonder de pagina opnieuw te laden.
+Nederlandstalig portfolio voor foto, video, film en liveproductie met Laravel 13, Blade, SQLite, Tailwind CSS 4 en Vite. De publieke pagina’s en het contactformulier werken ook zonder JavaScript. Met JavaScript kun je wisselen tussen raster en lijst en projectbeelden vergroten.
 
 ## Lokaal starten
 
@@ -34,12 +34,13 @@ De opdracht `portfolio:setup` is beperkt tot de lokale omgeving. Ze maakt alleen
 
 ## Inhoud en media
 
-- In **Projecten** kies je per project de categorie, rol, status, het jaartal, de beschrijving, het beeld en de video. Een concept verschijnt niet op de publieke pagina’s of in de sitemap. Geüploade media hebben zelf een openbare URL. De eerste drie gepubliceerde projecten met beeld verschijnen in de filmstrook.
+- In **Projecten** kies je per project de categorie, rol, status, het jaartal, de beschrijving, het beeld en de video. Een concept verschijnt niet op de publieke pagina’s of in de sitemap. Geüploade media hebben zelf een openbare URL.
 - Onder **Website** beheer je logo, portret, teksten, telefoon, e-mail en showreel. Het domeinveld is administratief. De echte hostnaam komt uit `APP_URL` en de DNS-instellingen van de host.
+- Zonder showreel kan de bezoeker bij het portfolio een fotomontage afspelen van de eerste drie gepubliceerde projecten met eigen beeld. De meegeleverde illustraties tellen niet mee. De optionele muziek staat standaard uit. De site respecteert de systeemvoorkeur voor minder beweging.
 - Gebruik voor video een openbare HTTPS-link naar YouTube, Vimeo of een MP4-bestand. Een MP4-showreel kan gedempt op de achtergrond afspelen. De bezoeker kan hem pauzeren. Bij verminderde beweging of databesparing start hij handmatig. YouTube en Vimeo laden na een klik. Voorzie bij eigen video's ondertitels en waar nodig een transcript of audiobeschrijving.
 - Kies voor logo, projectbeeld of portret een HTTPS-link of upload JPG, PNG of WebP. Ondersteunde browsers verkleinen bestanden tot 20 MB lokaal. De server accepteert maximaal 2 MB en 4096 × 4096 pixels per bestand en slaat uploads opnieuw op in WebP. Houd rekening met de hostlimieten voor POST en uploads.
-- **Diensten** beheert de lijst op de startpagina. **Berichten** bevat de contactaanvragen. Er wordt geen e-mail verstuurd. Naam, e-mail en bericht worden versleuteld opgeslagen.
-- Het oorspronkelijke logo en icoon zijn behouden. De sfeerbeelden in `public/images` zijn AI-illustraties. Controleer de bewerkte teksten en projectstatussen voor publicatie en vervang de beelden door eigen materiaal. Het lokale lettertype Manrope valt onder de [SIL Open Font License](public/fonts/OFL.txt).
+- **Diensten** beheert de lijst op de startpagina en de keuzes in het contactformulier. **Berichten** bevat de contactaanvragen en de verzendstatus. Naam, e-mail en bericht worden versleuteld opgeslagen. Een gekozen dienst en voorkeursdatum staan bovenaan het bericht. De kalender gebruikt de Belgische datum. Een aanvraag reserveert geen tijdslot.
+- De huisstijl gebruikt het V4-logo, het oorspronkelijke icoon, blauw en het systeemlettertype. De drie sfeerbeelden in `public/images` zijn AI-illustraties. Vervang ze in **Projecten** door eigen materiaal.
 
 ## Ontwikkeling en controle
 
@@ -71,7 +72,17 @@ docker compose exec app php artisan portfolio:admin
 docker compose exec app php artisan portfolio:backup
 ```
 
-Controleer de contactgegevens, hostingprovider, bewaartermijn en privacytekst vóór publieke ingebruikname. Controleer na plaatsing `/up`, `/robots.txt`, `/sitemap.xml`, aanmelding, HTTPS, mediabestanden en de werking van de scheduler. Er draait geen achtergrondwachtrij voor deze site.
+Controleer de contactgegevens, hostingprovider, bewaartermijn en privacytekst vóór publieke ingebruikname. Controleer na plaatsing `/up`, `/robots.txt`, `/sitemap.xml`, aanmelding, HTTPS, mediabestanden en de werking van de scheduler.
+
+### Contactmail op de VPS
+
+De lokale installatie bewaart berichten zonder e-mail te versturen. Met `RASENDO_MAIL_SOCKET=/run/nilstruyts-mail/contact.sock` markeert Laravel nieuwe berichten voor verzending. De enige scheduler draait elke minuut `portfolio:deliver-mail` en verwerkt maximaal twee aanvragen. De ontvanger is vast ingesteld op `nils.truyts@gmail.com`. Het adres van de bezoeker staat in `Reply-To`. Oude aanvragen worden niet automatisch verstuurd.
+
+De mail heeft een HTML-versie en een tekstversie. Elke aanvraag krijgt een korte referentie in het onderwerp. De antwoordknop opent een mail aan de bezoeker. De link naar **Berichten** vereist een beheerderslogin. De tests in `ContactMailTest` gebruiken Node om de opmaak lokaal te controleren zonder een mail te versturen.
+
+De afgeschermde koppeling staat in `resources/relay`. Installeer op de VPS `rasendo.mjs` onder `/opt/nilstruyts/mail` en beide units onder `/etc/systemd/system`, uitsluitend schrijfbaar voor root. Maak de systeemgroep `nilstruyts-mail` en de map `/opt/nilstruyts/mail/run` aan. Herlaad systemd en activeer `nilstruyts-mail.socket`. Alleen de scheduler krijgt die map als alleen-lezen koppeling op `/run/nilstruyts-mail` en de numerieke groeps-ID als aanvullende groep. De service gebruikt de bestaande Google-koppeling binnen `rasendo-website-1` en vereist de Rasendo-module `server/google.js` en Node met SQLite en `import.meta.main` (getest op 22.23.4). Bij wijzigingen aan die container moet deze koppeling opnieuw worden gecontroleerd. De portfolio heeft geen Google-sleutels of Docker-toegang nodig.
+
+De beheerpagina toont aanvaarding door Gmail, geen inboxbevestiging. Bij een verbindingsfout of een expliciet tijdelijke weigering volgen nieuwe pogingen na 1, 5, 15 en 60 minuten. Bij een onzekere uitkomst volgt geen automatische herhaling. Controleer dan eerst de mailbox. Bij herstel uit een oude back-up controleer je de nog openstaande statussen vóór het herstarten van de scheduler. Het opruimen van de lokale berichten verwijdert geen e-mailkopieën in de twee mailboxen.
 
 ## Back-up en herstel
 

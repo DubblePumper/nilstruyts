@@ -5,7 +5,6 @@ function setupMontage(dialog) {
     const frames = dialog.querySelectorAll('.montage-frame');
     const play = dialog.querySelector('[data-montage-play]');
     const sound = dialog.querySelector('[data-montage-sound]');
-    const credit = dialog.querySelector('[data-montage-credit]');
     const timeline = dialog.querySelector('input[type=range]');
     const time = dialog.querySelector('[data-montage-time]');
     const secondsPerFrame = 5;
@@ -57,7 +56,6 @@ function setupMontage(dialog) {
             active = index;
             frames[active].setAttribute('aria-hidden', 'false');
             frames[active].classList.toggle('montage-cut', playing);
-            credit.hidden = !frames[active].hasAttribute('data-ai');
             updateMusic();
         }
         frames[active].style.setProperty('--phase', position / secondsPerFrame - active);
@@ -147,7 +145,7 @@ function setupMontage(dialog) {
         sound.setAttribute('aria-pressed', 'false');
         audio?.close();
         audio = null;
-        trigger?.focus({preventScroll: true});
+        if (document.activeElement === document.body) trigger?.focus({preventScroll: true});
     });
     document.querySelectorAll('[data-open-montage]').forEach(button => {
         button.hidden = false;

@@ -6,7 +6,6 @@
     <meta name="robots" content="noindex">
     <title>{{ $exception->getStatusCode() }} – Nils Truyts</title>
     <link rel="icon" href="/favicon.png">
-    <link rel="stylesheet" href="/fonts/manrope.css">
     @vite('resources/css/app.css')
 </head>
 <body>
