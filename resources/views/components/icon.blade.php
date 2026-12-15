@@ -1,12 +1,16 @@
 @props(['name'])
 <svg {{ $attributes->class('icon') }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     @switch($name)
+        @case('grid') <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/> @break
+        @case('list') <path d="M8 5h13M8 12h13M8 19h13M3 5h2M3 12h2M3 19h2"/> @break
+        @case('compare') <path d="M12 2v20M8 8l-4 4 4 4m8-8 4 4-4 4"/> @break
+        @case('expand') <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/> @break
+        @case('close') <path d="M5 5l14 14M19 5 5 19"/> @break
         @case('arrow') <path d="M3 12h17M13 5l7 7-7 7"/> @break
         @case('external') <path d="M5 19 19 5M6 5h13v13"/> @break
         @case('play') <path fill="currentColor" stroke="none" d="M6.5 4.7a1 1 0 0 1 1.53-.85l11.6 7.3a1 1 0 0 1 0 1.7l-11.6 7.3a1 1 0 0 1-1.53-.85Z"/> @break
         @case('pause') <path stroke-width="4" d="M8 5v14M16 5v14"/> @break
         @case('plus') <path d="M4 12h16M12 4v16"/> @break
-        @case('close') <path d="m5 5 14 14m0-14L5 19"/> @break
         @case('mail') <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/> @break
         @case('phone') <path d="M4 3h4l2 5-2.5 2a16 16 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-3 1.5C10 20 4 14 2.5 6 2 4 3 3 4 3Z"/> @break
         @case('camera') <rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4z"/> @break

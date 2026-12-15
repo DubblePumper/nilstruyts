@@ -23,7 +23,7 @@ class PortfolioController extends Controller
             ->when($category !== null, fn ($query) => $query->where('category', $category))
             ->orderBy('id')->paginate(12)->appends(['categorie' => $category])->fragment('portfolio');
 
-        return view('home', [
+        return view('portfolio.home', [
             'settings' => $settings,
             'title' => $settings->brand.' — '.$settings->tagline,
             'description' => $settings->intro,
@@ -51,7 +51,7 @@ class PortfolioController extends Controller
         $next = Project::published()->where('id', '>', $project->id)->orderBy('id')->first()
             ?? Project::published()->where('id', '<', $project->id)->orderBy('id')->first();
 
-        return view('project', [
+        return view('portfolio.project', [
             'title' => $project->title.' — '.$settings->brand,
             'description' => $project->description,
             'canonical' => route('projects.show', $project->slug),
@@ -67,7 +67,7 @@ class PortfolioController extends Controller
     {
         $settings = Setting::current();
 
-        return view('privacy', [
+        return view('portfolio.privacy', [
             'title' => 'Privacy — '.$settings->brand,
             'description' => 'Hoe Nils Truyts omgaat met je contactgegevens, cookies en externe video’s.',
             'canonical' => route('privacy'),
@@ -77,7 +77,7 @@ class PortfolioController extends Controller
 
     public function sitemap(): Response
     {
-        return response()->view('sitemap', [
+        return response()->view('portfolio.sitemap', [
             'projects' => Project::published()->select(['id', 'slug'])->lazyById(),
         ])->header('Content-Type', 'application/xml; charset=UTF-8');
     }

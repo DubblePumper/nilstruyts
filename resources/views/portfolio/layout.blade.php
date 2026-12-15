@@ -4,24 +4,26 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }}</title>
-    <meta name="description" content="{{ Str::limit($description, 160) }}">
+    @php($preview = Str::limit($description, 159, '…', preserveWords: true))
+    <meta name="description" content="{{ $preview }}">
     <link rel="canonical" href="{{ $canonical }}">
     @isset($category)<meta name="robots" content="noindex,follow">@endisset
-    <meta name="theme-color" content="#090b0f">
+    <meta name="theme-color" content="#0e0e0e">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" href="/icon-192.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/fonts/manrope.css">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="nl_BE">
     <meta property="og:title" content="{{ $title }}">
-    <meta property="og:description" content="{{ Str::limit($description, 160) }}">
+    <meta property="og:description" content="{{ $preview }}">
     <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:image" content="{{ url($image ?? '/images/hero.webp') }}">
+    <meta property="og:image" content="{{ url($image ?? '/images/golden-hour.webp') }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }}">
-    <meta name="twitter:description" content="{{ Str::limit($description, 160) }}">
+    <meta name="twitter:description" content="{{ $preview }}">
     <meta name="twitter:image" content="{{ url($image ?? '/images/hero.webp') }}">
     @isset($schema)
         <script type="application/ld+json">{!! Illuminate\Support\Js::encode($schema) !!}</script>
@@ -30,6 +32,7 @@
 </head>
 <body id="top" @class(['front' => request()->routeIs('home')])>
 <a class="skip" href="#inhoud">Naar de inhoud</a>
+<div class="page-meter" aria-hidden="true"></div>
 <header class="site-header">
     <div class="shell masthead">
         <a href="{{ route('home') }}" class="logo" aria-label="{{ $settings->brand }} – Startpagina">
@@ -44,7 +47,7 @@
             <a href="{{ route('home') }}#diensten">Diensten</a>
             <a href="{{ route('home') }}#over">Over mij</a>
         </nav>
-        <a href="{{ route('home') }}#contact" class="contact-link">Samenwerken <x-icon name="external"/></a>
+        <a href="{{ route('home') }}#contact" class="contact-link"><span>Samenwerken</span> <x-icon name="external"/></a>
     </div>
 </header>
 <main id="inhoud" tabindex="-1">
@@ -55,7 +58,7 @@
     <div class="flex flex-wrap items-center gap-6">
         <a href="{{ route('privacy') }}">Privacy</a>
         <a href="{{ route('admin.index') }}">Beheer</a>
-        <a class="circle" href="#top" aria-label="Naar boven"><x-icon name="arrow" class="-rotate-90"/></a>
+        <a class="circle go-top" href="#top" aria-label="Naar boven"><x-icon name="arrow" class="-rotate-90"/></a>
     </div>
 </footer>
 </body>

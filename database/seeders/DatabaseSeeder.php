@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
                 return;
             }
 
-            $portfolio = File::json(base_path('initial.json'), JSON_THROW_ON_ERROR);
+            $portfolio = File::json(database_path('seeders/portfolio.json'), JSON_THROW_ON_ERROR);
             Setting::query()->create($portfolio['settings']);
 
             foreach ($portfolio['projects'] as $project) {

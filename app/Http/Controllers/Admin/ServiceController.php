@@ -12,7 +12,7 @@ class ServiceController extends Controller
 {
     public function index(): View
     {
-        return view('admin.services', [
+        return view('admin.services.index', [
             'services' => Service::query()->orderBy('id')->paginate(12),
         ]);
     }
@@ -24,7 +24,7 @@ class ServiceController extends Controller
 
     public function edit(Service $service): View
     {
-        return view('admin.service', compact('service'));
+        return view('admin.services.form', compact('service'));
     }
 
     public function store(ServiceRequest $request): RedirectResponse

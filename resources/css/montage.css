@@ -1,0 +1,118 @@
+html:has(.montage[open]) {overflow: hidden}
+.montage {
+    --montage-edge: clamp(.85rem, 3.2vw, 4rem);
+    position: fixed; inset: 0; width: 100%; height: 100dvh;
+    max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    color: var(--color-paper); background: var(--color-ink);
+    overscroll-behavior: contain;
+}
+.montage[open] {display: grid; grid-template-rows: auto minmax(9rem, 1fr) auto; grid-template-columns: minmax(0, 1fr)}
+.montage::backdrop {background: var(--color-ink)}
+.montage-bar, .montage-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .5rem; padding: clamp(.45rem, 2.2vh, 1.8rem) var(--montage-edge);
+    font-weight: 700; font-size: .85rem;
+}
+.montage-bar {padding-top: max(env(safe-area-inset-top), .65rem, 2.2vh)}
+.montage-bar small {display: block; font-size: .75rem; font-weight: 500; opacity: .8}
+.montage button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.75rem; min-height: 2.75rem; border-radius: 50%;
+}
+.montage .montage-close {border-radius: .25rem; gap: .45rem}
+.montage-label {
+    display: flex; gap: .85em; align-items: center; font-weight: 800;
+    text-transform: uppercase; font-size: clamp(.68rem, 1vw, .89rem); letter-spacing: .16em;
+}
+.montage-stage {position: relative; isolation: isolate; overflow: hidden}
+.montage-frame, .montage-frame::before, .montage-frame img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.montage-frame {opacity: 0; visibility: hidden}
+.montage-frame[aria-hidden=false] {opacity: 1; visibility: visible}
+.montage-frame img {object-fit: cover; object-position: 70% center}
+.montage-frame::before {
+    content: ""; z-index: 1;
+    background: linear-gradient(0deg, #090602db, transparent 63%),
+        linear-gradient(75deg, #0c080495, transparent 75%);
+}
+.montage figcaption {
+    position: absolute; z-index: 2; bottom: 0; left: 0; max-height: 100%; overflow-y: auto;
+    padding: 1rem clamp(1.3rem, 6vw, 8rem) clamp(1.5rem, 8vh, 6rem); width: 100%;
+    text-shadow: 0 2px 18px #0007;
+}
+.montage-label span {display: inline-flex; gap: .85em; align-items: center; font-variant-numeric: tabular-nums}
+.montage-label span::after {
+    content: ""; width: clamp(2rem, 5vw, 6rem); height: 2px; background: var(--color-accent);
+    transform-origin: left center;
+}
+.montage-title {
+    max-width: 13em; margin: .1em 0 0 -.03em; overflow: hidden; text-wrap: balance;
+    font: 400 clamp(2.5rem, min(12vw, 13vh), 10rem)/1.16 var(--font-display);
+    text-transform: uppercase;
+}
+.montage-title span {display: block; padding-block: .06em}
+.montage-long {font-size: clamp(1.35rem, min(6vw, 6vh), 5rem); max-width: 24em}
+.montage-controls {
+    flex-wrap: wrap; padding-top: 0; padding-bottom: max(env(safe-area-inset-bottom), .8rem, 2.2vh);
+}
+.montage [data-montage-play] {background: var(--color-accent); color: var(--color-ink)}
+.montage:not(.is-playing) [data-montage-play] svg:last-child,
+.montage.is-playing [data-montage-play] svg:first-child,
+.montage [aria-pressed=false] path:last-child,
+.montage [aria-pressed=true] path:nth-child(2) {display: none}
+.montage-time {font-family: var(--mono); white-space: nowrap; word-spacing: .12em}
+.montage-time [data-montage-duration] {opacity: .7}
+.montage-timeline {flex: 1 0 100%; order: -1; display: grid; align-items: center}
+.montage-track, .montage-timeline input {grid-area: 1 / 1}
+.montage-track {
+    position: relative; height: .3rem; margin-inline: .5rem; display: flex;
+    background: linear-gradient(90deg, #ffc568, var(--color-accent) 48%, #ff534c);
+}
+.montage-track span {flex: 1}
+.montage-track span + span {border-left: .25rem solid var(--color-ink)}
+.montage-track::before {
+    content: ""; background: #19161360;
+    position: absolute; inset: 0; transform-origin: right; transform: scaleX(var(--remaining, 1));
+}
+.montage-timeline input {
+    position: relative; width: 100%; min-width: 0; height: 2.75rem;
+    appearance: none; cursor: pointer; background: transparent; touch-action: pan-y;
+}
+.montage-timeline input::-webkit-slider-thumb {
+    appearance: none; width: 1rem; height: 1rem; border-radius: 100%; background: var(--color-paper);
+}
+.montage-timeline input::-moz-range-thumb {
+    width: 1rem; height: 1rem; border-radius: 100%; border: 0; background: var(--color-paper);
+}
+@media (min-width: 38rem) {
+    .montage-controls {flex-wrap: nowrap; gap: 2vw; padding-top: clamp(.45rem, 2.2vh, 1.8rem)}
+    .montage-timeline {order: 0; flex: 1 1 auto; min-width: 0}
+    .montage-frame img {object-position: center}
+}
+@media (hover: hover) {
+    .montage button:hover {color: var(--color-accent)}
+    .montage [data-montage-play]:hover {background: var(--color-paper); color: var(--color-ink)}
+}
+@media (prefers-reduced-motion: no-preference) {
+    .montage.is-playing .montage-frame {transition: opacity .42s ease-in-out, visibility .42s}
+    .montage-frame img {transform: scale(calc(1 + .075 * var(--phase, 0))); transform-origin: 70% 40%}
+    .montage-frame:nth-child(even) img {transform: scale(calc(1.075 - .075 * var(--phase, 0)))}
+    .montage-cut[aria-hidden=false] .montage-title span {
+        animation: montage-rise .75s cubic-bezier(.15,.83,.31,1) both;
+    }
+    .montage-cut[aria-hidden=false] .montage-label span::after {
+        animation: montage-rule .6s cubic-bezier(.15,.83,.31,1) both;
+    }
+}
+@keyframes montage-rise {
+    from {transform: translateY(105%) skewY(3deg)}
+    to {transform: none}
+}
+@keyframes montage-rule {from {transform: scaleX(0)}}
+@media (forced-colors: active) {
+    .montage-timeline input {appearance: auto}
+    .montage-track {display: none}
+    .montage button {border: 1px solid ButtonText}
+    .montage figcaption {background: Canvas}
+}

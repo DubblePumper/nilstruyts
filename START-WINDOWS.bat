@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-where php >nul 2>nul || (echo Installeer PHP 8.5 met SQLite en GD. Zie LEESMIJ.txt. & goto error)
+where php >nul 2>nul || (echo Installeer PHP 8.5 met SQLite en GD. Zie README.md. & goto error)
 if not exist "vendor\autoload.php" (
-    where composer >nul 2>nul || (echo Installeer Composer 2. Zie LEESMIJ.txt. & goto error)
+    where composer >nul 2>nul || (echo Installeer Composer 2. Zie README.md. & goto error)
     call composer install --prefer-dist --no-interaction || goto error
 )
 if not exist ".env" copy ".env.example" ".env" >nul

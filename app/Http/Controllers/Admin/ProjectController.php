@@ -15,7 +15,7 @@ class ProjectController extends Controller
 
     public function index(): View
     {
-        return view('admin.projects', [
+        return view('admin.projects.index', [
             'projects' => Project::query()->latest('id')->paginate(12),
         ]);
     }
@@ -27,7 +27,7 @@ class ProjectController extends Controller
 
     public function edit(Project $project): View
     {
-        return view('admin.project', [
+        return view('admin.projects.form', [
             'project' => $project,
             'categories' => Project::query()->distinct()->orderBy('category')->limit(100)->pluck('category'),
         ]);

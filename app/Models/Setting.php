@@ -16,6 +16,6 @@ class Setting extends Model
 
     public static function current(): self
     {
-        return self::query()->first() ?? new self(File::json(base_path('initial.json'), JSON_THROW_ON_ERROR)['settings']);
+        return self::query()->first() ?? new self(File::json(database_path('seeders/portfolio.json'), JSON_THROW_ON_ERROR)['settings']);
     }
 }

@@ -5,11 +5,22 @@ namespace Tests\Feature;
 use App\Models\Project;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class PublicPortfolioTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    public function test_production_health_check_only_accepts_the_configured_host(): void
+    {
+        $this->beforeApplicationDestroyed(static fn () => Request::setTrustedHosts([]));
+        $this->app->detectEnvironment(fn () => 'production');
+        config(['app.url' => 'https://portfolio.example']);
+
+        $this->get('https://portfolio.example/up')->assertOk();
+        $this->get('https://healthcheck.railway.app/up')->assertBadRequest();
+    }
 
     public function test_server_rendered_home_identity_navigation_and_headers(): void
     {
@@ -24,6 +35,20 @@ class PublicPortfolioTest extends TestCase
         $this->get('/privacy')->assertOk()->assertSee('Cookies');
         $this->get('/beheer/inloggen')->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_project_previews_end_at_word_boundaries_without_shortening_the_page_text(): void
+    {
+        $prefix = str_repeat('film ', 30);
+        $description = $prefix.'montagetechnieken en camerawerk';
+        $project = Project::factory()->create(['description' => $description]);
+        $preview = rtrim($prefix).'…';
+
+        $this->get(route('projects.show', $project->slug))->assertOk()
+            ->assertSee('name="description" content="'.$preview.'"', false)
+            ->assertSee('property="og:description" content="'.$preview.'"', false)
+            ->assertSee('name="twitter:description" content="'.$preview.'"', false)
+            ->assertSee($description);
     }
 
     public function test_drafts_do_not_leak_in_html_categories_navigation_or_sitemap(): void

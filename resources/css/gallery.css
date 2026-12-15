@@ -1,0 +1,162 @@
+.hero {
+    position: relative; isolation: isolate;
+    border-bottom: 1px solid var(--color-edge);
+    background-color: var(--color-ink);
+}
+.hero-art, .hero-art::after, .scene, .hero-art video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.hero-art {overflow: hidden; z-index: -1}
+.scene, .hero-art video {
+    object-fit: cover; object-position: 63% 45%;
+    opacity: 0; transform: scale(1.055);
+    transition: opacity .52s var(--ease-shot), transform .92s var(--ease-shot);
+}
+.scene.is-current, .hero-art video.is-playing {opacity: 1; transform: scale(1)}
+.hero-art .intro-scene {object-position: 56% 45%}
+.hero-art::after {
+    content: "";
+    background: linear-gradient(90deg, #090806c9, #09080654 37%, transparent 62%),
+        linear-gradient(0deg,#0b0a09fa,transparent 37%,transparent 78%,#0b09068c);
+}
+.hero-stage {
+    display: flex; flex-direction: column; position: relative;
+    min-height: clamp(43rem, 87svh, 66rem);
+    padding-block: var(--bar) clamp(1.65rem, 3.8vh, 3.75rem);
+}
+.hero-content {margin-block: auto; padding-block: clamp(2.5rem,5.25svh,6rem); display: grid; align-items: center}
+.shot {grid-area: 1 / 1; min-width: 0; max-width: min(72%, 65rem)}
+.js .shot:first-child[hidden] {display: block !important; visibility: hidden}
+.shot:not([hidden]) > * {animation: shot-rise .52s var(--ease-shot) backwards}
+.shot:not([hidden]) .lede {animation-delay: .1s}
+.shot:not([hidden]) > :last-child {animation-delay: .17s}
+@keyframes shot-rise {from {opacity: 0; transform: translateY(14px)}}
+@keyframes develop {from {clip-path: inset(0 0 100%); transform: translateY(.15em)} to {clip-path: inset(-8% -4% -8%)}}
+.shot .kicker {color: var(--color-paper); gap: .85rem; text-shadow: 0 1px 5px #000}
+.shot .kicker::before {
+    content: ""; width: .56rem; height: .56rem; border-radius: 50%; flex: none;
+    background: var(--color-accent); box-shadow: 0 0 0 .28rem #ff702e20;
+}
+.shot .kicker span {color: var(--color-accent)}
+.shot h2 {
+    margin: 1.45rem 0 1.35rem -.03em;
+    font-size: clamp(5rem, min(8.65vw,14svh), 10rem);
+    line-height: 1.01; letter-spacing: -.006em; text-wrap: balance;
+}
+.shot .line {display: block; animation: develop .72s var(--ease-shot) backwards}
+.shot .line + .line {animation-delay: .09s}
+.shot .compact {font-size: clamp(3.8rem, 6.3vw, 7rem)}
+.lede {color: #ebe8e3; max-width: 28em; font-size: clamp(1rem, 1.22vw, 1.3rem); margin-bottom: 1.85rem; line-height: 1.62; text-wrap: pretty; text-shadow: 0 1px 6px #000}
+[data-loop-toggle]:not(.playing) svg + svg, [data-loop-toggle].playing svg:first-child {display: none}
+
+.play-montage {
+    --diameter: clamp(7.5rem, 9.6vw, 10.5rem);
+    position: absolute; right: 9%; top: 56%; transform: translateY(-50%);
+    display: grid; place-items: center; border-radius: 50%;
+    width: var(--diameter); height: var(--diameter); color: var(--color-paper);
+    background: radial-gradient(circle,#120f0a8f,#100c0666 65%,transparent 70%);
+}
+.orbit, .play-montage > span {grid-area: 1/1}
+.orbit {width: 100%; height: 100%; fill: currentColor; font: 800 9px Manrope, sans-serif; letter-spacing: 1.8px; animation: spin 26s linear infinite}
+.play-montage > span {
+    display: grid; place-items: center; border: 1px solid #fff9; border-radius: 50%;
+    width: 65%; height: 65%; background: #ffffff19; backdrop-filter: blur(7px);
+    transition: transform .32s var(--ease-shot), color .25s, background-color .25s, border-color .25s;
+}
+.play-montage .icon {width: 37%; height: 37%; margin-left: .22em}
+@keyframes spin {to {transform: rotate(1turn)}}
+.play-montage:is(:hover, :focus-visible) .orbit {animation-play-state: paused}
+.play-montage:is(:hover, :focus-visible) > span {transform: scale(.91); background: var(--color-accent); color: var(--color-ink); border-color: transparent}
+.reel-controls, .transport, .counter, .strip {display: flex; align-items: center}
+.reel-controls {gap: clamp(1rem, 2.15vw, 2.75rem)}
+.transport {gap: .65rem}
+.counter {font: 500 .85rem var(--mono); color: #b6afa8; gap: .58rem; white-space: nowrap}
+.counter span {color: white; font-weight: 700}
+.ruler {
+    --position: 0%; position: relative; height: 3rem;
+    display: flex; align-items: center; flex: 1; isolation: isolate;
+}
+.ruler input, .compare input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: ew-resize; z-index: 2; touch-action: pan-y;
+}
+.ruler:focus-within, .compare:focus-within {outline: 2px solid white; outline-offset: 3px}
+.ruler-ticks, .ruler-ticks::after {
+    width: 100%; height: 100%;
+    background:
+        repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 45px) left center / 100% 1.1rem no-repeat,
+        repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 9px) left center / 100% .47rem no-repeat;
+}
+.ruler-ticks {color: #fff7}
+.ruler-ticks::after {display: block; content: ""; color: var(--color-accent); clip-path: inset(0 calc(100% - var(--position)) 0 0)}
+.ruler-head {
+    position: absolute; left: var(--position); width: 2px; height: 1.7rem; background: var(--color-accent);
+    transition: left .35s var(--ease-shot); pointer-events: none;
+}
+.ruler-head::before {
+    content: ""; position: absolute; left: -4px; top: -3px;
+    background: inherit; width: 10px; height: 10px; clip-path: polygon(0 0,100% 0,100% 52%,50% 100%,0 52%);
+}
+.strip {gap: clamp(.4rem,.7vw,.86rem)}
+.strip button {
+    border-radius: .5rem; width: clamp(4.5rem, 7.1vw, 8rem); aspect-ratio: 1.72;
+    border: 2px solid transparent; padding: 2px; transition: opacity .28s, border-color .28s, transform .3s var(--ease-shot);
+}
+.strip img {width: 100%; height: 100%; object-fit: cover; border-radius: .23rem; object-position: 65%}
+.strip button[aria-pressed=false] {opacity: .68}
+.strip button[aria-pressed=true] {border-color: var(--color-accent)}
+@media (hover: hover) {
+    .strip button[aria-pressed=false]:hover {opacity: 1; transform: translateY(-5px)}
+    .ruler:hover .ruler-ticks {color: #fff9}
+}
+@media (max-width: 64rem) {
+    .hero-stage {min-height: clamp(41rem, 80svh, 54rem)}
+    .hero-art .intro-scene {object-position: 55% center}
+    .shot {max-width: 82%}
+    .lede {max-width: 24rem}
+    .play-montage {right: 6%}
+}
+@media (max-width: 50rem) {
+    .hero-stage {min-height: max(42rem, 82svh)}
+    .hero-art .intro-scene {object-position: 63% center}
+    .hero-art::after {background: linear-gradient(0deg,#0d0b09fa, #0d0b09a6 44%, #0d0b0912 77%, #0a0807b0),linear-gradient(90deg,#0d0a0799,transparent)}
+    .hero-content {margin-bottom: 0; padding-block: 10rem 3.5rem}
+    .shot {max-width: 100%}
+    .shot h2 {font-size: clamp(4rem, 10.8vw, 5.6rem)}
+    .shot .compact {font-size: clamp(2.9rem,8vw,4rem)}
+    .play-montage {--diameter: 6.5rem; top: 30%; right: 2%}
+    .reel-controls {gap: 1rem}
+    .transport {gap: .45rem}
+    .counter {display: none}
+    .strip {gap: .22rem}
+    .strip button {width: 4rem}
+}
+@media (max-width: 36rem) {
+    .hero-stage {min-height: max(42rem, 88svh); padding-bottom: 1.45rem}
+    .hero-content {padding-block: clamp(13.5rem, 28svh, 20rem) 2.3rem}
+    .hero-art :is(.scene,video) {height: 66%; object-position: 72% center; mask-image: linear-gradient(black 66%, transparent)}
+    .hero-art .intro-scene {object-position: 79% center}
+    .hero-art::after {background: linear-gradient(0deg, #0e0e0e 9%, #0e0e0eae 44%, transparent 72%, #0b0908a3)}
+    .shot .kicker {font-size: .64rem; letter-spacing: .12em; gap: .6rem}
+    .shot h2 {font-size: clamp(3.25rem, 15vw, 5.5rem); margin-block: 1rem}
+    .shot .compact {font-size: clamp(2.25rem, 10.25vw, 4rem)}
+    .lede {font-size: .97rem; line-height: 1.55; margin-bottom: 1.5rem}
+    .play-montage {--diameter: 5.9rem; right: auto; left: 0; top: 26%}
+    .reel-controls {gap: .4rem; position: relative; padding-top: 1.7rem; justify-content: space-between}
+    .ruler {position: absolute; inset: -.95rem .28rem auto; height: 2.3rem}
+    .ruler-head {height: 1.15rem}
+    .transport {gap: .32rem}
+    .transport .circle {width: 2.5rem; height: 2.5rem}
+    .strip {gap: .08rem}
+    .strip button {width: clamp(2.9rem, 15.8vw, 5rem); min-height: 2.5rem; border-radius: .38rem}
+    .strip img {border-radius: .2rem}
+}
+@media (max-width: 22rem) {
+    .strip button {width: 14.5vw; padding: 1px}
+    .transport .circle {width: 2.25rem; height: 2.25rem}
+}
+@media (forced-colors: active) {
+    .ruler input, .compare input {opacity: 1}
+    .ruler-head, .ruler-ticks {display: none}
+    .strip [aria-pressed=true] {outline: 2px solid Highlight}
+}

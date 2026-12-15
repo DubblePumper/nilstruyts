@@ -14,10 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
         $middleware->redirectUsersTo(fn () => route('admin.index'));
-        $middleware->trustHosts(at: fn () => [
-            '^'.preg_quote(parse_url(config('app.url'), PHP_URL_HOST), '/').'$',
-            request()->is('up') ? '^healthcheck\.railway\.app$' : null,
-        ], subdomains: false);
+        $middleware->trustHosts(subdomains: false);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReportDuplicates();

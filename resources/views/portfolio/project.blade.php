@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('portfolio.layout')
 
 @section('content')
 <article class="shell detail">

@@ -8,11 +8,11 @@
                 <h2>{{ $inquiry->name }}</h2>
                 <a class="link" href="mailto:{{ $inquiry->email }}">{{ $inquiry->email }}</a>
                 <p class="mt-5 whitespace-pre-wrap">{{ $inquiry->message }}</p>
-                @include('admin.delete', ['item' => 'Bericht', 'action' => route('admin.messages.destroy', $inquiry)])
+                @include('admin.partials.delete', ['item' => 'Bericht', 'action' => route('admin.messages.destroy', $inquiry)])
             </article>
         @empty
             <p class="panel">Nog geen berichten. Nieuwe aanvragen via het contactformulier verschijnen hier.</p>
         @endforelse
     </div>
-    @include('admin.pages', ['items' => $messages])
+    @include('admin.partials.pages', ['items' => $messages])
 @endsection

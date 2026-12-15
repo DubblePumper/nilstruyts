@@ -1,11 +1,11 @@
-@extends('layout')
+@extends('portfolio.layout')
 
 @section('content')
 <article class="shell detail prose">
     <a href="{{ route('home') }}" class="back"><x-icon name="arrow" class="rotate-180"/> Terug naar de startpagina</a>
     <h1>Privacy<span class="period">.</span></h1>
     <h2>Als je contact opneemt</h2>
-    <p>Ik ben Nils Truyts en beheer deze website. Als je het formulier gebruikt, ontvang ik je naam, e-mailadres en bericht in mijn afgeschermde inbox. Die gegevens heb ik nodig om je vraag te beantwoorden of een samenwerking voor te bereiden. Deel hier geen gevoelige informatie.</p>
+    <p>Ik ben Nils Truyts en beheer deze website. Als je het formulier gebruikt, ontvang ik je naam, e-mailadres en bericht in mijn afgeschermde inbox. Als je een dienst of voorkeursdatum kiest, staat die ook in je bericht. Ik gebruik je gegevens om je vraag te beantwoorden of een samenwerking voor te bereiden. Deel hier geen gevoelige informatie.</p>
     <p>De site bewaart je aanvraag versleuteld. De dagelijkse opruimtaak verwijdert berichten die ouder zijn dan twaalf maanden. De lokale back-ups worden na zeven dagen vervangen. De hostingprovider verwerkt de gegevens voor de werking van de site.</p>
     <h2>Cookies en externe media</h2>
     <p>De site gebruikt functionele cookies om formulieren en de toegang tot het beheer te beveiligen. De sessie verloopt na {{ config('session.lifetime') }} minuten inactiviteit. Er zijn geen advertentiepixels of analysecookies. Om misbruik tegen te gaan beperkt de site tijdelijk het aantal aanvragen per netwerkadres.</p>
