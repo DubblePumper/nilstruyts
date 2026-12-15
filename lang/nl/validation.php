@@ -1,0 +1,35 @@
+<?php
+
+return [
+    'required' => 'Vul het veld :attribute in.',
+    'accepted' => 'Bevestig je keuze voor :attribute.',
+    'string' => 'Vul tekst in voor :attribute.',
+    'boolean' => 'Kies ja of nee voor :attribute.',
+    'integer' => 'Vul een geheel getal in voor :attribute.',
+    'between' => ['numeric' => 'Kies voor :attribute een getal tussen :min en :max.'],
+    'email' => 'Vul een geldig e-mailadres in.',
+    'file' => 'Kies een geldig bestand voor :attribute.',
+    'image' => 'Kies een afbeelding voor :attribute.',
+    'url' => 'Vul een geldige link in voor :attribute.',
+    'regex' => 'Controleer het formaat van :attribute.',
+    'max' => [
+        'string' => 'Gebruik maximaal :max tekens voor :attribute.',
+        'file' => 'Kies voor :attribute een bestand van maximaal :max kB.',
+    ],
+    'min' => ['string' => 'Gebruik minstens :min tekens voor :attribute.'],
+    'dimensions' => 'Kies een afbeelding van maximaal 4096 bij 4096 pixels.',
+    'uploaded' => 'Het uploaden van :attribute is mislukt. Controleer de bestandsgrootte.',
+    'mimes' => 'Gebruik voor :attribute een bestand van het type :values.',
+    'extensions' => 'Gebruik voor :attribute een van de volgende bestandsextensies. :values.',
+    'attributes' => [
+        'name' => 'naam', 'email' => 'e-mailadres', 'message' => 'bericht',
+        'title' => 'titel', 'description' => 'beschrijving', 'role' => 'functie',
+        'category' => 'categorie', 'year' => 'jaartal', 'status' => 'status',
+        'video' => 'video', 'image' => 'afbeelding', 'is_published' => 'publicatie',
+        'brand' => 'bedrijfsnaam', 'tagline' => 'slogan', 'intro' => 'introductie',
+        'about' => 'over mij', 'domain' => 'domeinnaam', 'phone' => 'telefoonnummer',
+        'portrait' => 'profielfoto', 'logo' => 'logo', 'showreel' => 'showreel',
+        'password' => 'wachtwoord', 'image_upload' => 'afbeelding',
+        'portrait_upload' => 'profielfoto', 'logo_upload' => 'logo',
+    ],
+];

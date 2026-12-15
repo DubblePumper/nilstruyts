@@ -1,0 +1,17 @@
+@props(['name'])
+<svg {{ $attributes->class('icon') }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch($name)
+        @case('arrow') <path d="M3 12h17M13 5l7 7-7 7"/> @break
+        @case('external') <path d="M5 19 19 5M6 5h13v13"/> @break
+        @case('play') <path fill="currentColor" stroke="none" d="M6.5 4.7a1 1 0 0 1 1.53-.85l11.6 7.3a1 1 0 0 1 0 1.7l-11.6 7.3a1 1 0 0 1-1.53-.85Z"/> @break
+        @case('pause') <path stroke-width="4" d="M8 5v14M16 5v14"/> @break
+        @case('plus') <path d="M4 12h16M12 4v16"/> @break
+        @case('close') <path d="m5 5 14 14m0-14L5 19"/> @break
+        @case('mail') <rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/> @break
+        @case('phone') <path d="M4 3h4l2 5-2.5 2a16 16 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-3 1.5C10 20 4 14 2.5 6 2 4 3 3 4 3Z"/> @break
+        @case('camera') <rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4z"/> @break
+        @case('cut') <circle cx="6" cy="6" r="3.3"/><circle cx="6" cy="18" r="3.3"/><path d="M8.5 8.5 20 20M8.5 15.5 20 4"/> @break
+        @case('live') <circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9m9 0a6.4 6.4 0 0 0 0-9M4.6 4.6a10.5 10.5 0 0 0 0 14.8m14.8 0a10.5 10.5 0 0 0 0-14.8"/> @break
+        @default <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 9h4M17 9h4M3 15h4M17 15h4"/>
+    @endswitch
+</svg>

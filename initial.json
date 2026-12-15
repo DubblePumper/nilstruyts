@@ -1,0 +1,64 @@
+{
+  "settings": {
+    "brand": "Nils Truyts Foto/Videografie",
+    "tagline": "Verhalen in beweging.",
+    "intro": "Ik ben Nils Truyts, videograaf en editor. Van live sport tot documentaire, ik verzorg het camerawerk en de montage.",
+    "about": "Ik ben Nils Truyts. Na vier jaar filmopleiding studeer ik nu Podium- en Eventtechnieken aan het RITCS in Brussel. Bij Eendracht Aalst sta ik achter de camera voor de livestreams van wedstrijden. Langs de zijlijn telt elke seconde. In de montagekamer neem ik juist de tijd om het ritme van een verhaal te vinden.",
+    "email": "nils.truyts@gmail.com",
+    "domain": null,
+    "showreel": null,
+    "logo": "/logo.webp",
+    "phone": "0470 43 06 70",
+    "portrait": null
+  },
+  "projects": [
+    {
+      "title": "Eendracht Aalst",
+      "category": "Sport",
+      "role": "Camerawerk · Livestreaming",
+      "description": "Bij Eendracht Aalst film ik wedstrijden voor de livestream. De uitdaging is om het spel te volgen én te zien wat er net buiten beeld gebeurt. Wanneer blijf ik breed om de opbouw te tonen? Wanneer ga ik dichterbij om de reactie na een doelpunt te vangen?",
+      "image": "/images/sport.webp",
+      "video": null,
+      "year": 2026,
+      "status": "Wedstrijdregistratie"
+    },
+    {
+      "title": "Rode Kruis Ninove",
+      "category": "Documentaire",
+      "role": "Conceptontwikkeling",
+      "description": "Wat brengt iemand ertoe om vrije tijd te maken voor een ander? In dit documentaireconcept wil ik de vrijwilligers van Rode Kruis Ninove volgen. Hun persoonlijke verhalen en het werk achter de schermen vormen het vertrekpunt voor de film.",
+      "image": "/images/docu.webp",
+      "video": null,
+      "year": 2026,
+      "status": "In ontwikkeling"
+    },
+    {
+      "title": "Filmopleiding",
+      "category": "Schoolprojecten",
+      "role": "Camerawerk · Montage",
+      "description": "Vier jaar lang werkte ik tijdens mijn filmopleiding aan audiovisuele opdrachten. Van de eerste kadrering tot de laatste knip onderzocht ik hoe een scène verandert met een ander standpunt, een langere stilte of een snellere montage.",
+      "image": "/images/film.webp",
+      "video": null,
+      "year": null,
+      "status": "Verzameling"
+    }
+  ],
+  "services": [
+    {
+      "title": "Camerawerk",
+      "description": "Ik film interviews, evenementen en creatieve projecten. Vooraf bespreken we welke momenten zeker in beeld moeten komen."
+    },
+    {
+      "title": "Videomontage",
+      "description": "Ik selecteer de sterkste beelden uit je opnames en stem ritme, geluid en overgangen af op je verhaal."
+    },
+    {
+      "title": "Liveproductie",
+      "description": "Ik breng wedstrijden en evenementen live in beeld, zodat ook wie thuis kijkt de actie kan volgen."
+    },
+    {
+      "title": "Documentaire & reportage",
+      "description": "Ik vertrek vanuit een vraag en geef mensen de ruimte om zelf hun verhaal te vertellen, in interviews en op locatie."
+    }
+  ]
+}

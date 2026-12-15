@@ -1,0 +1,72 @@
+@import 'tailwindcss' source(none);
+@source '../views/admin';
+
+@theme {
+    --font-sans: Manrope, system-ui, sans-serif;
+    --color-brand: #1290ff;
+    --color-ink: #0b0d11;
+    --color-panel: #14171c;
+    --color-muted: #b7c1ce;
+    --color-edge: #303843;
+    --color-control: #667488;
+    --color-action: #6bbcff;
+    --color-error: #ffabae;
+}
+
+@layer base {
+    html { color-scheme: dark; }
+    body { @apply bg-ink font-sans text-white antialiased; overflow-wrap: anywhere; }
+    :focus-visible { @apply outline-2 outline-offset-4 outline-action; }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); @apply font-extrabold leading-tight tracking-tight; }
+    h2, legend { @apply text-xl font-bold tracking-tight; }
+    legend { @apply px-2 -ml-2; }
+    main { @apply pt-10 pb-24 md:pt-14; }
+    input, textarea, fieldset, form, article, form > div { min-width: 0; }
+    small, .meta { @apply text-sm text-muted; }
+    button, summary, input[type="checkbox"], input::file-selector-button { cursor: pointer; }
+    input::file-selector-button { @apply text-action font-bold mr-4; }
+}
+
+@layer components {
+    .wrap { @apply mx-auto w-[90%] max-w-5xl; }
+    .skip { @apply sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-ink; }
+    .marker {
+        @apply flex items-center gap-2 font-bold text-action uppercase text-xs mb-2 tracking-widest;
+        &::before { content: ''; @apply block bg-brand size-2; }
+    }
+    .tabs {
+        @apply flex gap-x-6 flex-wrap border-y border-edge;
+        a { @apply text-muted py-3.5 border-b-2 border-transparent text-sm font-bold; }
+        a:hover, a[aria-current] { @apply text-white border-brand; }
+    }
+    .link { @apply inline-block py-2 font-bold text-action text-sm hover:underline underline-offset-4; }
+    .button {
+        @apply inline-flex gap-2 justify-center items-center bg-brand text-ink border border-transparent text-sm leading-5 font-extrabold rounded-lg px-5 min-h-11 py-2 hover:bg-action;
+    }
+    .secondary { @apply border-control text-white bg-transparent hover:bg-edge; }
+    .panel, .row { @apply border border-edge rounded-xl bg-panel p-5 md:p-8; }
+    .row {
+        @apply flex flex-wrap items-center gap-5 md:p-5;
+        img { @apply rounded-md w-full object-cover aspect-video md:w-40; }
+    }
+    .preview { @apply bg-ink rounded-md object-contain w-44 aspect-video; }
+    .status { @apply text-action text-sm font-bold mt-1; }
+    .field {
+        @apply min-w-0 flex flex-col gap-2;
+        label { @apply font-bold; }
+        label span { @apply text-muted font-normal text-sm; }
+        input, textarea { @apply w-full bg-ink border border-control rounded-lg p-3 text-white; scroll-margin-block: 5rem; }
+        [aria-invalid] { @apply border-error; }
+    }
+    .check { @apply flex gap-3 items-center py-3 cursor-pointer font-bold; }
+    .check input { @apply size-5 accent-brand shrink-0; }
+    .remove {
+        @apply mt-6 border-t border-edge pt-4;
+        summary { @apply text-error font-bold py-2 w-fit; }
+        form { @apply my-3; }
+    }
+    .danger { @apply bg-error hover:bg-red-200; }
+    .notice { @apply p-5 mb-6 rounded-lg bg-panel text-action border-l-4; }
+    .invalid { @apply text-error; }
+    .invalid a { @apply inline-block mt-2 underline underline-offset-4; }
+}

@@ -1,0 +1,18 @@
+@extends('layout')
+
+@section('content')
+<article class="shell detail prose">
+    <a href="{{ route('home') }}" class="back"><x-icon name="arrow" class="rotate-180"/> Terug naar de startpagina</a>
+    <h1>Privacy<span class="period">.</span></h1>
+    <h2>Als je contact opneemt</h2>
+    <p>Ik ben Nils Truyts en beheer deze website. Als je het formulier gebruikt, ontvang ik je naam, e-mailadres en bericht in mijn afgeschermde inbox. Die gegevens heb ik nodig om je vraag te beantwoorden of een samenwerking voor te bereiden. Deel hier geen gevoelige informatie.</p>
+    <p>De site bewaart je aanvraag versleuteld. De dagelijkse opruimtaak verwijdert berichten die ouder zijn dan twaalf maanden. De lokale back-ups worden na zeven dagen vervangen. De hostingprovider verwerkt de gegevens voor de werking van de site.</p>
+    <h2>Cookies en externe media</h2>
+    <p>De site gebruikt functionele cookies om formulieren en de toegang tot het beheer te beveiligen. De sessie verloopt na {{ config('session.lifetime') }} minuten inactiviteit. Er zijn geen advertentiepixels of analysecookies. Om misbruik tegen te gaan beperkt de site tijdelijk het aantal aanvragen per netwerkadres.</p>
+    <p>Wanneer je een video van YouTube of Vimeo start, maakt je browser verbinding met die dienst. De aanbieder kan gegevens buiten de Europese Economische Ruimte verwerken en cookies plaatsen. Lees meer bij <a href="https://policies.google.com/privacy?hl=nl" rel="noreferrer">Google</a> of <a href="https://vimeo.com/privacy" rel="noreferrer">Vimeo</a>. Extern gehoste afbeeldingen en rechtstreekse videobestanden kunnen bij het openen van de pagina al je IP-adres en browsergegevens aan hun host doorgeven.</p>
+    <h2>Je gegevens inkijken of verwijderen</h2>
+    <p>Mail naar <a href="mailto:{{ $settings->email }}">{{ $settings->email }}</a> voor inzage, verbetering, verwijdering, beperking, bezwaar of overdracht van je gegevens. Meer informatie over je rechten en hoe je een klacht kunt indienen vind je bij de <a href="https://www.gegevensbeschermingsautoriteit.be/burger/privacy/wat-zijn-mijn-rechten" rel="noreferrer">Belgische Gegevensbeschermingsautoriteit</a>.</p>
+    <h2>Beeldverantwoording</h2>
+    <p>Het camerabeeld op de startpagina en de oorspronkelijke illustraties bij de drie projecten zijn met AI gemaakt. Ze geven de sfeer weer en zijn geen opnames uit de producties of portretten van Nils.</p>
+</article>
+@endsection

@@ -1,0 +1,285 @@
+@import 'tailwindcss' source(none);
+@source '../views/*.blade.php';
+@source '../views/partials';
+@source '../views/components';
+@source './app.css';
+
+@theme {
+    --font-sans: Manrope, "Segoe UI", sans-serif;
+    --color-blue: #1290ff;
+    --color-sky: #5bb4ff;
+    --color-ink: #090b0f;
+    --color-fog: #b7bfcc;
+    --color-edge: #ffffff24;
+    --color-panel: #11151c;
+    --radius-frame: 1rem;
+    --ease-shot: cubic-bezier(.2,.8,.2,1);
+}
+
+:root {
+    color-scheme: dark;
+    background: var(--color-ink);
+    color: white;
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+    --gutter: clamp(1.25rem, 6.1vw, 8rem);
+    --section: clamp(3.75rem, 6.3vw, 7rem);
+    --bar: clamp(5rem, 7.4vw, 7rem);
+    --muted: var(--color-fog);
+}
+body {font: 500 1rem/1.6 var(--font-sans); overflow-wrap: anywhere}
+[hidden] {display: none !important}
+::selection {color: #03080f; background: var(--color-sky)}
+:focus-visible {outline: 3px solid white; outline-offset: 5px; box-shadow: 0 0 0 5px #003c79}
+main:focus {outline: none}
+button, summary {cursor: pointer}
+a, button, summary {touch-action: manipulation}
+a, button {transition: color .2s, background-color .2s, border-color .2s}
+.skip {position: fixed; top: 1rem; left: 1rem; z-index: 20; padding: 1rem; background: var(--color-ink); transform: translateY(-180%)}
+.skip:focus {transform: none}
+.shell {width: min(100% - var(--gutter) * 2, 94rem); margin-inline: auto}
+.icon {width: 1.28rem; height: 1.28rem; flex-shrink: 0; transition: transform .25s var(--ease-shot)}
+.circle, .pill, .contact-link, .play-link, .text-link, .back {
+    display: inline-flex; align-items: center; justify-content: center; gap: .75rem;
+    font-weight: 700; line-height: 1.35;
+}
+.circle {
+    background: #070a0e40; width: 2.85rem; height: 2.85rem; flex-shrink: 0;
+    border-radius: 50%; border: 1px solid #ffffff50; color: white;
+}
+.pill {
+    padding: 1rem 1.55rem; min-height: 3.4rem; border-radius: 999px;
+    background: var(--color-blue); color: #030d16; font-size: .96rem; font-weight: 800; gap: 1.35rem;
+}
+.pill .icon {stroke-width: 2}
+.text-link, .back {color: var(--color-sky); min-height: 2rem}
+.muted {color: var(--muted)}
+.site-header {position: relative; z-index: 5}
+.front .site-header {position: absolute; inset: 0 0 auto}
+.masthead {display: flex; align-items: center; min-height: var(--bar); gap: 1rem; justify-content: space-between}
+.logo {flex: none; width: clamp(9rem, 12.6vw, 12.5rem)}
+.logo img {width: 100%; height: auto; max-height: 4.5rem; object-fit: contain; object-position: left center}
+#navigation {display: flex; gap: clamp(1.4rem, 3vw, 3.6rem)}
+#navigation a {line-height: 2.9rem; font-weight: 600; color: #e5e9f1; font-size: .94rem; position: relative}
+#navigation [aria-current] {color: white}
+#navigation [aria-current]::after {
+    content: ""; height: 2px; background: var(--color-blue); position: absolute;
+    bottom: .1rem; left: 0; right: 0; border-radius: 2px;
+}
+.contact-link {border-radius: 999px; border: 1px solid #ffffff70; padding: .8rem 1.3rem; gap: 1rem; background: #05070c40; font-size: .92rem}
+.contact-link .icon {width: 1.1rem; height: 1.1rem; color: var(--color-sky); stroke-width: 2.2}
+.menu-button {display: none}
+
+.hero {position: relative; isolation: isolate; background: #03070c; border-bottom: 1px solid var(--color-edge)}
+.hero-art, .hero-art::after, .scene, .hero-art video {position: absolute; inset: 0; width: 100%; height: 100%}
+.hero-art {overflow: hidden; z-index: -1}
+.scene, .hero-art video {
+    object-fit: cover; object-position: 70% center; opacity: 0;
+    transition: opacity .55s var(--ease-shot);
+}
+.scene.is-current, .hero-art video.is-playing {opacity: 1}
+.hero-art .intro-scene {object-position: 53% center}
+.hero-art::after {
+    content: "";
+    background: linear-gradient(90deg, #03070cf0, #03070c96 32%, transparent 69%),
+        linear-gradient(0deg, #04070bf0, transparent 33%, transparent 75%, #02060bc9);
+}
+.hero-stage {
+    display: flex; flex-direction: column; min-height: clamp(42rem, 81svh, 61rem);
+    padding-block: var(--bar) clamp(1.8rem, 3vw, 3.7rem);
+}
+.hero-content {margin-block: auto; padding-block: clamp(2.6rem, 4vw, 6rem); display: grid; align-items: center}
+.kicker {
+    display: flex; align-items: center; gap: .8rem; color: var(--color-sky);
+    font-size: .74rem; line-height: 1.5; letter-spacing: .18em; font-weight: 800; text-transform: uppercase;
+}
+.kicker::before {content: ""; width: 2.15rem; height: 2px; flex-shrink: 0; background: var(--color-blue)}
+.shot .kicker {color: #e0edff; font-size: clamp(.68rem,.86vw,.85rem)}
+.kicker span {color: var(--color-blue)}
+h1, h2, h3 {line-height: 1.08; font-weight: 800; letter-spacing: -.04em; word-spacing: .035em}
+h2 {font-size: clamp(2.3rem, 3.8vw, 4.5rem)}
+h3 {font-size: clamp(1.4rem, 1.75vw, 2rem)}
+.kicker + h2 {margin-top: .8rem}
+.shot {grid-area: 1 / 1; min-width: 0; max-width: min(72%, 66rem)}
+.js .shot:first-child[hidden] {display: block !important; visibility: hidden}
+.shot h2, .detail h1 {
+    font-size: clamp(4.5rem, 7.1vw, 8rem); margin: 1.15rem 0 1.55rem -.045em;
+    letter-spacing: -.051em; line-height: 1.02; font-weight: 800; text-wrap: balance;
+}
+.shot .compact {font-size: clamp(3rem, 5vw, 5.75rem)}
+.period {color: var(--color-blue)}
+.lede {color: #d3dae4; max-width: 29em; font-size: clamp(1rem, 1.28vw, 1.36rem); margin-bottom: 2rem; line-height: 1.65; text-wrap: pretty}
+[data-loop-toggle]:not(.playing) svg + svg, [data-loop-toggle].playing svg:first-child {display: none}
+.reel-controls, .transport, .counter, .strip, .track {display: flex; align-items: center}
+.reel-controls {justify-content: space-between; gap: 1rem}
+.transport {gap: .65rem}
+.counter {font-size: .87rem; font-weight: 700; font-variant-numeric: tabular-nums; gap: 1rem; margin-left: 1.1rem}
+.counter > span:last-child {color: #aab4c1}
+.track {width: clamp(6rem, 9.5vw, 10.5rem)}
+.track > span {height: 2px; background: #ffffff40; flex-grow: 1; transition: background-color .3s}
+.track > span.is-current {background: var(--color-blue)}
+.strip {gap: .65rem}
+.strip button {
+    border-radius: .62rem; width: clamp(5rem, 7.15vw, 8rem); aspect-ratio: 1.75;
+    border: 2px solid transparent; padding: 3px; transition: opacity .28s, border-color .28s;
+}
+.strip img {width: 100%; height: 100%; object-fit: cover; border-radius: .32rem}
+.strip button[aria-pressed=false] {opacity: .65}
+.strip button[aria-pressed=true] {border-color: var(--color-blue)}
+
+.block-section {padding-block: var(--section); border-top: 1px solid var(--color-edge)}
+.hero + .block-section {border: none; padding-top: clamp(3.4rem, 4.9vw, 5.5rem)}
+.section-top {display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.7rem; margin-bottom: 2.2rem}
+.filters {display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-bottom: .15rem}
+.filters a {
+    padding: .6rem 1.2rem; font-size: .87rem; color: #dae0e9; font-weight: 600; line-height: 1.6;
+    border-radius: 4rem; border: 1px solid #ffffff32;
+}
+.filters [aria-current] {color: #060c12; background: var(--color-blue); border-color: var(--color-blue); font-weight: 800}
+.cover {overflow: hidden; position: relative; border-radius: var(--radius-frame); aspect-ratio: 1.58; background-color: var(--color-panel)}
+.cover img {width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-shot)}
+.type, .cover .circle {position: absolute; backdrop-filter: blur(12px); background: #0a0c11af; border: 1px solid #ffffff42; border-radius: 999px}
+.type {top: 1rem; left: 1rem; font-size: .77rem; padding: .28rem .84rem; max-width: 90%}
+.cover .circle {right: 1.2rem; bottom: 1.2rem; transition: background-color .25s, color .25s}
+.work h3 {margin-top: 1.25rem}
+.work p {margin-top: .55rem; color: var(--muted); font-size: .93rem}
+.two-col {display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 7vw, 8rem)}
+.services details {border-bottom: 1px solid var(--color-edge)}
+.services summary {display: flex; align-items: center; font-size: clamp(1.1rem, 1.6vw, 1.55rem); padding-block: 1.55rem; font-weight: 700; gap: 1.1rem; letter-spacing: -.035em}
+.services details:first-child summary {padding-top: .5rem}
+.services summary::-webkit-details-marker {display: none}
+.services .icon:first-child {color: var(--color-sky); width: 1.5rem; height: 1.5rem}
+.services .icon:last-child {margin-left: auto}
+.services details[open] .icon:last-child {transform: rotate(45deg)}
+.services p {padding: 0 1.4rem 1.75rem 2.6rem; color: var(--muted); max-width: 40rem}
+.body-copy, .prose p:not(.kicker) {font-size: clamp(1rem,1.3vw,1.24rem); color: #c1cbd9; line-height: 1.85; margin-block: 1.8rem; white-space: pre-line; max-width: 65ch}
+.about-art img {width: 100%; height: auto; max-height: 40rem; aspect-ratio: 1.14; object-fit: cover; border-radius: var(--radius-frame)}
+.about-art img[alt=""] {object-position: 80% center}
+.about-art img:not([alt=""]) {aspect-ratio: 4/5; object-position: center 30%}
+.contact-details {display: grid; margin-top: 2rem; gap: .7rem; font-weight: 600; font-style: normal}
+.contact-details a {display: inline-flex; align-items: center; gap: 1rem; width: fit-content; min-height: 2.6rem; font-size: clamp(1rem,1.6vw,1.45rem)}
+.contact-details .icon {color: var(--color-sky)}
+.contact-form {display: grid; gap: .6rem; align-self: start}
+.contact-form label {font-size: .9rem; font-weight: 700}
+.contact-form input, .contact-form textarea {
+    width: 100%; padding: .9rem 1rem; border-radius: .65rem; background: var(--color-panel);
+    border: 1px solid #6c7481; color: white; margin-bottom: .8rem;
+}
+.contact-form textarea {resize: vertical}
+.contact-form .pill {justify-self: start; margin-top: .9rem}
+.contact-form [aria-invalid] {border-color: #ff928a}
+.error {color: #ffaaa3; margin-bottom: .6rem}
+.contact-form [aria-invalid] + .error {margin-top: -.85rem}
+.success {color: #97e6c6; margin-bottom: 1rem}
+footer {padding-block: 1.8rem; color: var(--muted); border-top: 1px solid var(--color-edge); font-size: .85rem}
+footer a {padding-block: .35rem}
+
+.detail {padding-block: clamp(2rem,4vw,5rem) var(--section)}
+.detail .back {margin-bottom: 3rem}
+.detail h1 {margin-bottom: 2.5rem}
+.player {display: block; position: relative; aspect-ratio: 16/9; width: 100%; height: auto; background-color: black; border-radius: var(--radius-frame); overflow: hidden}
+img.player {object-fit: cover; max-height: 72svh}
+.external-player {display: grid; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; isolation: isolate}
+.external-player img, .external-player iframe {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover}
+.external-player img {opacity: .32; z-index: -1}
+.external-player p {font-size: .88rem; margin-top: 1rem; max-width: 48ch}
+.external-player p a, .prose p a {text-decoration: underline; text-underline-offset: .2em}
+.project-notes {margin-top: 3rem}
+.project-notes dt {color: var(--muted); margin-bottom: .4rem}
+.project-notes dd {font-size: 1.2rem; margin-bottom: 1.5rem; font-weight: 700}
+.next-work {display: block; margin-top: var(--section); padding-top: 2.5rem; border-top: 1px solid var(--color-edge)}
+.next-work span:last-child {display: flex; align-items: center; gap: 1rem; justify-content: space-between; font-size: clamp(1.7rem, 4vw, 3rem); font-weight: 700; letter-spacing: -.045em}
+.next-work .icon {width: 1em; height: 1em}
+.prose {max-width: 49rem}
+.prose h2 {font-size: clamp(1.6rem, 3vw, 2.3rem); margin-top: 2.5rem}
+
+@media (hover: hover) {
+    .circle:hover, .contact-link:hover, .filters a:not([aria-current]):hover {border-color: white; background: #ffffff17}
+    #navigation a:hover, .contact-details a:hover, footer a:hover, .services summary:hover, .next-work:hover {color: var(--color-sky)}
+    .text-link:hover, .back:hover {color: white; text-decoration: underline}
+    .pill:hover {background: var(--color-sky)}
+    .pill:hover .icon {transform: translateY(2px)}
+    .strip button[aria-pressed=false]:hover {opacity: 1; border-color: #ffffff90}
+    .work:hover img {transform: scale(1.045)}
+    .work:hover .circle {color: black; background: white}
+}
+@media (max-width: 63.99rem) {
+    .hero-stage {min-height: clamp(40rem, 78svh, 54rem)}
+    .hero-art .intro-scene {object-position: 50% center}
+    .shot {max-width: 82%}
+    .lede {max-width: 26rem}
+    .strip {gap: .2rem}
+    .strip button {width: 4.4rem}
+    .counter {gap: .7rem; margin-left: .5rem}
+    .track {width: 5rem}
+    .contact-link {font-size: .86rem; padding: .75rem 1rem}
+    .two-col {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem}
+}
+@media (max-width: 50rem) {
+    .masthead {flex-wrap: wrap; gap: .9rem; padding-block: .9rem}
+    .logo {width: min(37vw, 9.5rem); margin-right: auto}
+    .contact-link {font-size: .8rem; gap: .42rem; padding: .65rem .82rem}
+    .menu-button {display: grid; align-content: center; justify-items: center; gap: .4rem; width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 1px solid #ffffff60; order: 2}
+    .menu-button span:not(.sr-only) {width: 1.1rem; height: 1.5px; background: currentColor}
+    .menu-button[aria-expanded=true] span:nth-child(2) {transform: translateY(4px) rotate(45deg)}
+    .menu-button[aria-expanded=true] span:last-child {transform: translateY(-4px) rotate(-45deg)}
+    #navigation {order: 3; width: 100%; gap: .4rem; flex-wrap: wrap; justify-content: space-between}
+    #navigation a {font-size: .85rem}
+    .js #navigation {display: none; background: #0d1119fa; position: absolute; inset: 100% 0 auto; padding: 1.4rem var(--gutter); border-block: 1px solid var(--color-edge)}
+    .js .menu-button[aria-expanded=true] + #navigation {display: grid; grid-template-columns: 1fr}
+    .js #navigation a {font-size: 1.08rem; padding: .3rem 0}
+    .js #navigation [aria-current]::after {right: auto; width: 3rem}
+    .two-col {grid-template-columns: minmax(0,1fr)}
+    .hero-stage {min-height: max(42rem,80svh)}
+    .hero-art .intro-scene {object-position: 65% center}
+    .hero-art::after {background: linear-gradient(0deg,#05090ffa, #05090fc9 46%, #03070c12 75%, #02050a99),linear-gradient(90deg,#03070caa,transparent)}
+    .hero-content {margin-bottom: 0; padding-block: 10rem 3.5rem}
+    .shot {max-width: none}
+    .shot h2, .detail h1 {font-size: clamp(2.8rem, 10.7vw, 5.6rem)}
+    .shot .compact {font-size: clamp(2.25rem,8vw,4rem)}
+    .about-art img {max-height: 27rem}
+    .filters a {padding: .6rem 1rem}
+    .transport {gap: .45rem}
+    .counter {display: none}
+}
+@media (max-width: 36rem) {
+    .hero-stage {min-height: max(42rem, 86svh); padding-bottom: 1.6rem}
+    .hero-content {padding-block: 12.5rem 2.65rem}
+    .hero-art {height: 100%}
+    .hero-art :is(.scene,video) {height: 67%; object-position: 69% center; mask-image: linear-gradient(black 66%, transparent)}
+    .hero-art .intro-scene {object-position: 75% center}
+    .hero-art::after {background: linear-gradient(0deg,#05090f 4%, #05090f9c 50%, transparent 71%,#02050abf)}
+    .masthead {gap: .55rem}
+    .logo {width: min(35vw, 8rem)}
+    .shot .kicker {font-size: .65rem; letter-spacing: .13em; gap: .62rem}
+    .kicker::before {width: 1.6rem}
+    .shot h2 {font-size: clamp(2.5rem, 13vw, 4.55rem); margin-block: .85rem 1.1rem}
+    .shot .compact {font-size: clamp(2rem, 9vw, 3.5rem)}
+    .lede {font-size: .97rem; line-height: 1.6; margin-bottom: 1.55rem}
+    .reel-controls {gap: .6rem}
+    .transport .circle {width: 2.4rem; height: 2.4rem}
+    .strip {gap: .1rem}
+    .strip button {width: clamp(2.85rem, 15vw, 5rem); padding: 2px; border-radius: .5rem; min-height: 2.35rem}
+    .strip img {border-radius: .2rem}
+    .filters {gap: .4rem}
+    .filters a {font-size: .8rem; padding: .55rem .85rem}
+    .cover {aspect-ratio: 1.7}
+    .section-top {margin-bottom: 1.6rem; gap: 1.2rem}
+    .external-player {aspect-ratio: auto; min-height: 15rem}
+    .external-player .pill {gap: .6rem; padding: .8rem}
+}
+@media (max-width: 23rem) {
+    :root {--gutter: 1rem}
+    .contact-link {padding: .55rem .7rem; font-size: .78rem}
+    .contact-link .icon {display: none}
+    .transport {gap: .25rem}
+    .strip button {width: 14.5vw}
+}
+@media (prefers-reduced-motion: reduce) {
+    :root {scroll-behavior: auto}
+    *, *::before, *::after {transition: none !important; animation: none !important}
+}
+@media (forced-colors: active) {
+    .pill, .contact-link, .circle, .filters [aria-current], .strip [aria-pressed=true] {border: 2px solid ButtonText}
+    .strip [aria-pressed=true], .filters [aria-current] {outline: 2px solid Highlight}
+}
