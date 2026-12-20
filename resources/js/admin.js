@@ -1,3 +1,5 @@
+import { enableProjectOrder } from './project-order';
+
 const megabyte = 1024 * 1024;
 const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -325,6 +327,7 @@ function enhanceGallery(editor) {
 }
 
 document.querySelectorAll('[data-password-toggle]').forEach(enhancePassword);
+document.querySelectorAll('[data-project-list]').forEach(enableProjectOrder);
 document.querySelectorAll('.input-group input[list]').forEach(enhanceSuggestions);
 document.querySelectorAll('[data-project-preview]').forEach(enhanceProjectPreview);
 document.querySelectorAll('[data-image-field]').forEach(preventImageConflict);

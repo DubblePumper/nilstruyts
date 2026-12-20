@@ -32,7 +32,8 @@ class ShowreelTest extends TestCase
     {
         Setting::factory()->create(['showreel' => 'https://vimeo.com/1234']);
         $this->get(route('admin.settings.edit'))->assertOk()
-            ->assertSee('https://vimeo.com/1234')->assertSee('name="showreel_upload"', false);
+            ->assertSee('https://vimeo.com/1234')->assertSee('name="showreel_upload"', false)
+            ->assertSeeText('De banner herhaalt de eerste 20 seconden zonder geluid.');
 
         $this->put(route('admin.settings.update'), [
             ...self::FIELDS, 'showreel_upload' => $this->mp4(),
@@ -43,7 +44,8 @@ class ShowreelTest extends TestCase
         $path = Str::after($url, '/storage/');
         Storage::disk('public')->assertExists($path);
         $this->get('/')->assertOk()
-            ->assertSeeInOrder(['class="hero"', 'data-preview muted playsinline', 'href="'.$url.'"', '<dialog id="showreel"', 'controls playsinline', 'id="portfolio"'], false)
+            ->assertSeeInOrder(['class="hero"', 'data-preview muted playsinline loop data-preview-seconds="20"', 'href="'.$url.'"', 'data-toggle-preview', '<dialog id="showreel"', 'controls playsinline', 'id="portfolio"'], false)
+            ->assertDontSee('data-skip-preview')
             ->assertDontSee('<section id="showreel"', false)->assertDontSee('data-open-montage');
 
         $this->get(route('admin.settings.edit'))->assertSee('name="remove_showreel"', false)->assertSee($url);

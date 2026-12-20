@@ -31,7 +31,7 @@ final readonly class PortfolioMetadata
     {
         $number = $projects->currentPage();
         $title = $this->settings->brand;
-        $description = 'Bekijk het werk van Nils Truyts. '.$this->settings->intro;
+        $description = 'Bekijk de foto’s en video’s van Nils Truyts en ontdek zijn werk als cameraman en monteur.';
         if ($category !== null || $number > 1) {
             $title = ($category ?? 'Portfolio').' | Nils Truyts'.($number > 1 ? ' · Pagina '.$number : '');
             $description = $projects->isEmpty()
@@ -162,7 +162,7 @@ final readonly class PortfolioMetadata
             'title' => $title,
             'preview' => Str::limit(Str::squish($description), 159, '…', preserveWords: true),
             'canonical' => $canonical,
-            'shareImage' => url('/images/nils-truyts.png'),
+            'shareImage' => url('/images/nils-truyts-portfolio.png'),
             'shareAlt' => 'Nils Truyts Foto/Videografie',
             'schema' => [
                 '@context' => 'https://schema.org',

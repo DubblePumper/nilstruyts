@@ -36,7 +36,7 @@
                 <input type="file" id="showreel_upload" name="showreel_upload" class="control" accept="video/mp4,.mp4"
                     aria-describedby="hint-showreel_upload @error('showreel_upload')error-showreel_upload @enderror"
                     @error('showreel_upload') aria-invalid="true" @enderror>
-                <small id="hint-showreel_upload">MP4 tot 80 MB, bij voorkeur H.264. De video krijgt een openbare link. De eerste vier seconden spelen zonder geluid achter de tekst op de startpagina.</small>
+                <small id="hint-showreel_upload">MP4 tot 80 MB, bij voorkeur H.264. De video krijgt een openbare link. De banner herhaalt de eerste 20 seconden zonder geluid. Kortere video's spelen telkens helemaal af.</small>
                 @error('showreel_upload')<p class="invalid" id="error-showreel_upload">{{ $message }}</p>@enderror
             </div>
             @include('admin.partials.field', ['name' => 'showreel', 'label' => 'Of nieuwe videolink', 'type' => 'url', 'hint' => 'Gebruik een HTTPS-link naar een openbaar MP4-bestand, YouTube of Vimeo. YouTube en Vimeo spelen alleen na een klik.', 'limit' => 2048, 'optional' => true])

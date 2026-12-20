@@ -31,7 +31,7 @@ class PortfolioController extends Controller
 
         $projects = Project::published()
             ->when($category !== null, fn ($query) => $query->where('category', $category))
-            ->orderBy('id')->paginate(self::PER_PAGE, page: $number)->appends(['categorie' => $category])->fragment('portfolio');
+            ->inDisplayOrder()->paginate(self::PER_PAGE, page: $number)->appends(['categorie' => $category])->fragment('portfolio');
         abort_if($number > $projects->lastPage(), 404);
         $services = Service::inDisplayOrder()->get();
 
@@ -41,7 +41,7 @@ class PortfolioController extends Controller
             'categories' => $categories,
             'projects' => $projects,
             'spotlights' => Project::published()->whereNotNull('image')->whereNotLike('image', '/images/%')
-                ->orderBy('id')->limit(3)->get(),
+                ->inDisplayOrder()->limit(3)->get(),
             'services' => $services,
             'showreel' => Video::from($settings->showreel),
         ]);
@@ -51,8 +51,8 @@ class PortfolioController extends Controller
     {
         abort_unless($project->is_published, 404);
         $settings = Setting::current();
-        $next = Project::published()->where('id', '>', $project->id)->orderBy('id')->first()
-            ?? Project::published()->where('id', '<', $project->id)->orderBy('id')->first();
+        $next = Project::published()->where('sort_order', '>', $project->sort_order)->inDisplayOrder()->first()
+            ?? Project::published()->whereKeyNot($project->id)->inDisplayOrder()->first();
 
         return view('portfolio.project', [
             ...(new PortfolioMetadata($settings))->project($project),

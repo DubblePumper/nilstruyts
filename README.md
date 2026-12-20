@@ -35,12 +35,13 @@ De opdracht `portfolio:setup` is beperkt tot de lokale omgeving. Ze maakt alleen
 ## Inhoud en media
 
 - In **Projecten** kies je per project de categorie, rol, status, het jaartal, de beschrijving, het beeld en de video. Een concept verschijnt niet op de publieke pagina’s of in de sitemap. Geüploade media hebben zelf een openbare URL.
+- Sleep in **Projecten** de greep links naar de gewenste plaats. De pijlen verplaatsen een project één plaats of direct naar boven, ook vanaf een volgende pagina. De volgorde wordt meteen opgeslagen en geldt voor het portfolio, de filters en **Volgend project**. Nieuwe projecten komen onderaan.
 - In **Categorieën** kun je namen toevoegen of wijzigen. Een naamswijziging geldt ook voor alle gekoppelde projecten en concepten. Verwijderen kan zodra er geen projecten meer gekoppeld zijn. Je kunt ook een nieuwe naam typen bij een project. De vier oorspronkelijke filters zijn standaard zichtbaar. Een nieuwe of hernoemde categorie verschijnt zodra er een gepubliceerd project in staat.
 - Onder **Projecten → Fotogalerij** voeg je maximaal 10 foto’s per keer toe, tot 40 per project. Beschrijf elke foto kort. Zonder apart projectbeeld dient de eerste foto als omslag en als deelafbeelding. Bij een video of apart projectbeeld staat de reeks eronder. De bezoeker kan vegen of de pijlen gebruiken.
 - Onder **Website** beheer je logo, portret, teksten, telefoon, e-mail en showreel. Het domeinveld is administratief. De echte hostnaam komt uit `APP_URL` en de DNS-instellingen van de host.
 - Zonder showreel kan de bezoeker bij het portfolio een fotomontage afspelen van de eerste drie gepubliceerde projecten met eigen beeld. De meegeleverde illustraties tellen niet mee. De optionele muziek staat standaard uit. De site respecteert de systeemvoorkeur voor minder beweging.
 - Gebruik voor video een openbare HTTPS-link naar YouTube, Vimeo of een MP4-bestand. Een YouTube-kanaallink bij een project toont een knop naar het kanaal. YouTube- en Vimeo-spelers laden na een klik. Voorzie bij eigen video's ondertitels en waar nodig een transcript of audiobeschrijving.
-- Onder **Website → Showreel** kun je ook een MP4-bestand tot 80 MB uploaden, bij voorkeur H.264. De banner toont de eerste vier seconden gedempt en biedt een knop om de volledige video op het hele scherm af te spelen. Bij verminderde beweging of databesparing verschijnt de knop meteen. Zonder JavaScript opent de link rechtstreeks. Laat de velden leeg om de huidige showreel te behouden.
+- Onder **Website → Showreel** kun je ook een MP4-bestand tot 80 MB uploaden, bij voorkeur H.264. De banner herhaalt de eerste 20 seconden gedempt. Een kortere video wordt in zijn geheel herhaald. Je kunt de preview pauzeren of de volledige video op het hele scherm afspelen. Bij verminderde beweging of databesparing start de preview alleen op verzoek. Zonder JavaScript opent de link rechtstreeks. Laat de velden leeg om de huidige showreel te behouden.
 - Kies voor logo, projectbeeld of portret een HTTPS-link of upload JPG, PNG of WebP. Ondersteunde browsers verkleinen bestanden tot 20 MB lokaal. De server accepteert maximaal 2 MB en 4096 × 4096 pixels per bestand en slaat uploads opnieuw op in WebP. Houd rekening met de hostlimieten voor POST en uploads.
 - **Diensten** beheert de lijst op de startpagina en de keuzes in het contactformulier. **Berichten** bevat de contactaanvragen en de verzendstatus. Naam, e-mail en bericht worden versleuteld opgeslagen. Een gekozen dienst en voorkeursdatum staan bovenaan het bericht. De kalender gebruikt de Belgische datum. Een aanvraag reserveert geen tijdslot.
 - De huisstijl gebruikt het V4-logo, het oorspronkelijke icoon, blauw en het systeemlettertype. De drie sfeerbeelden in `public/images` zijn AI-illustraties. Vervang ze in **Projecten** door eigen materiaal.
@@ -57,7 +58,11 @@ npm run build
 composer test
 ```
 
-PHPUnit gebruikt een afzonderlijke SQLite-database in geheugen. Gebruik Laravel Pint voor PHP. De optionele browsertest `python tests/Browser/portfolio.py` vereist Playwright voor Python met Chromium, een lokale server op poort 8080 en de originele startinhoud. De test verstuurt geen formulier.
+PHPUnit gebruikt een afzonderlijke SQLite-database in geheugen. Gebruik Laravel Pint voor PHP. De optionele browsertests vereisen Playwright voor Python met Chromium.
+
+- `python tests/Browser/portfolio.py` gebruikt een lokale server op poort 8080 met de originele startinhoud. De test verstuurt geen formulier.
+- `python tests/Browser/showreel.py` gebruikt dezelfde lokale server met een geüploade MP4 van minstens twee seconden. Kies een video langer dan 20 seconden om ook het afkappen van de preview te testen.
+- `python tests/Browser/project_order.py` start zelf een lokale server met een tijdelijke SQLite-database. Stop eerst de Vite-ontwikkelserver en voer `npm run build` uit.
 
 ## Productie op de VPS
 

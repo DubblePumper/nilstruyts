@@ -1,6 +1,6 @@
 <section class="hero" aria-labelledby="headline">
     @if ($showreel && ! $showreel->embed)
-        <video data-preview muted playsinline preload="none" aria-hidden="true"></video>
+        <video data-preview muted playsinline loop data-preview-seconds="20" preload="none" aria-hidden="true"></video>
     @endif
     <div class="shell hero-stage">
         <div class="hero-copy">
@@ -24,8 +24,8 @@
                         <a href="{{ route('privacy') }}">Meer uitleg</a>
                     </p>
                 @else
-                    <button class="play-link" type="button" data-skip-preview hidden>
-                        <x-icon name="pause"/> Voorbeeld stoppen
+                    <button class="play-link" type="button" data-toggle-preview hidden>
+                        <x-icon name="pause"/><x-icon name="play"/><span>Voorbeeld pauzeren</span>
                     </button>
                 @endif
             </div>

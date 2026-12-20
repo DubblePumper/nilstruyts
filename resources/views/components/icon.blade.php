@@ -1,6 +1,8 @@
 @props(['name'])
 <svg {{ $attributes->class('icon') }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     @switch($name)
+        @case('grip') <path stroke-width="3" d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/> @break
+        @case('to-top') <path d="M4 4h16M12 21V8m-6 6 6-6 6 6"/> @break
         @case('grid') <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/> @break
         @case('list') <path d="M8 5h13M8 12h13M8 19h13M3 5h2M3 12h2M3 19h2"/> @break
         @case('expand') <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/> @break

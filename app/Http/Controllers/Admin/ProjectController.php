@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\SavePortfolioImages;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\MoveProjectRequest;
 use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Category;
 use App\Models\Project;
@@ -12,13 +13,26 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
+    private const int PER_PAGE = 12;
+
     public function __construct(private readonly SavePortfolioImages $images) {}
 
     public function index(): View
     {
         return view('admin.projects.index', [
-            'projects' => Project::query()->latest('id')->paginate(12),
+            'projects' => Project::inDisplayOrder()->paginate(self::PER_PAGE),
         ]);
+    }
+
+    public function move(MoveProjectRequest $request, Project $project): RedirectResponse
+    {
+        $position = $request->integer('position');
+        $project->moveToPosition($position);
+        $page = intdiv($position - 1, self::PER_PAGE) + 1;
+
+        return to_route('admin.index', $page > 1 ? ['page' => $page] : [])
+            ->withFragment('project-'.$project->id)
+            ->with('status', $project->title.' staat op plaats '.$position.'.');
     }
 
     public function create(): View

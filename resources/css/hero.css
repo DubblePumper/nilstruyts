@@ -37,10 +37,8 @@
 }
 .reel-link {
     display: inline-flex; flex-direction: column; align-items: center; gap: 1rem;
-    font-weight: 700; font-size: 1.1rem; letter-spacing: .01em;
+    font-weight: 700; font-size: 1.1rem; letter-spacing: .01em; animation: shot-rise .4s var(--ease-shot) backwards;
 }
-.reel-link[inert] {visibility: hidden}
-.reel-link:not([inert]) {animation: shot-rise .4s var(--ease-shot) backwards}
 .reel-link .circle {
     width: clamp(5.5rem, 8vw, 8.5rem); height: auto; aspect-ratio: 1;
     border-color: #b6deffab; background: #1173c838;
@@ -48,10 +46,11 @@
 }
 .reel-link .icon {width: 46%; height: 46%; margin-left: 5%}
 .reel-link:is(:hover, :focus-visible) .circle {background: var(--action); border-color: var(--color-paper)}
-.hero-reel [data-skip-preview] {
-    position: absolute; align-self: center; background: #080a11dc; border: 1px solid #ffffff73;
+.hero-reel [data-toggle-preview] {
+    background: #080a11dc; border: 1px solid #ffffff73;
     border-radius: var(--radius-frame); font-size: .9rem;
 }
+[data-toggle-preview].paused .icon:first-child, [data-toggle-preview]:not(.paused) .icon:nth-child(2) {display: none}
 #showreel-privacy {max-width: 33ch; font-size: .85rem; color: var(--muted)}
 #showreel-privacy a {text-decoration: underline; text-underline-offset: .2em}
 #showreel[open] {display: block}
@@ -78,7 +77,6 @@
     .hero [data-preview] {mask-image: linear-gradient(#0002, #0003 77%, #000)}
     .reel-link {flex-direction: row-reverse; gap: .85rem; font-size: 1rem}
     .reel-link .circle {width: 3.75rem}
-    .hero-reel [data-skip-preview] {width: max-content; max-width: calc(100vw - 2 * var(--gutter))}
     .hero h1 {font-size: min(17vw, 6.5rem); margin-block: .32em .36em}
     .hero h1.compact {font-size: min(11.5vw, 4.25rem)}
     .hero-copy .kicker {font-size: clamp(.61rem, 2.85vw, .76rem); letter-spacing: .12em}

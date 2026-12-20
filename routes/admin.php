@@ -16,6 +16,7 @@ Route::prefix('beheer')->group(function (): void {
         Route::post('uitloggen', [SessionController::class, 'destroy'])->name('logout');
 
         Route::get('/', [ProjectController::class, 'index'])->name('index');
+        Route::patch('projecten/{project}/volgorde', [ProjectController::class, 'move'])->name('projects.move');
         Route::resource('projecten', ProjectController::class)
             ->except(['index', 'show'])->parameters(['projecten' => 'project'])->names('projects');
         Route::resource('categorieen', CategoryController::class)

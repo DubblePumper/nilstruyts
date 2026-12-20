@@ -28,43 +28,63 @@ if (menu) {
     });
 }
 
-function previewShowreel(trigger) {
+function setupPreview(trigger, dialog) {
     const preview = document.querySelector('[data-preview]');
+    if (!preview || !('IntersectionObserver' in window)) return;
+
+    const limit = Number(preview.dataset.previewSeconds);
+    const toggle = document.querySelector('[data-toggle-preview]');
+    const label = toggle.querySelector('span');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!preview || reduced.matches || navigator.connection?.saveData || document.hidden) return;
+    let enabled = !reduced.matches && !navigator.connection?.saveData;
+    let visible = false;
 
-    const skip = document.querySelector('[data-skip-preview]');
-    const timeout = setTimeout(finish, 6000);
-    const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) finish();
-    });
+    function update() {
+        toggle.classList.toggle('paused', !enabled);
+        label.textContent = enabled ? 'Voorbeeld pauzeren' : 'Voorbeeld afspelen';
+        if (!enabled || !visible || document.hidden || dialog.open) {
+            preview.pause();
+            return;
+        }
 
-    function finish() {
-        if (!preview.isConnected) return;
-        const restoreFocus = document.activeElement === skip;
-        clearTimeout(timeout);
-        observer.disconnect();
-        preview.pause();
-        preview.removeAttribute('src');
-        preview.load();
-        preview.remove();
-        skip.hidden = true;
-        trigger.inert = false;
-        if (restoreFocus) trigger.focus({preventScroll: true});
+        if (!preview.src) preview.src = trigger.href;
+        preview.play().catch(error => {
+            if (error.name === 'AbortError') return;
+            enabled = false;
+            update();
+        });
     }
 
-    trigger.inert = true;
-    skip.hidden = false;
-    skip.addEventListener('click', finish);
-    reduced.addEventListener('change', finish, {once: true});
-    document.addEventListener('visibilitychange', finish, {once: true});
-    observer.observe(preview);
-    preview.addEventListener('ended', finish);
-    preview.addEventListener('timeupdate', () => {
-        if (preview.currentTime >= 4) finish();
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+        enabled = !enabled;
+        update();
     });
-    preview.src = trigger.href;
-    preview.play().catch(finish);
+    reduced.addEventListener('change', () => {
+        if (reduced.matches) {
+            enabled = false;
+            update();
+        }
+    });
+    document.addEventListener('visibilitychange', update);
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        update();
+    }).observe(preview);
+    preview.addEventListener('timeupdate', () => {
+        if (preview.currentTime >= limit) preview.currentTime = 0;
+    });
+    preview.addEventListener('seeked', () => {
+        // WebKit can pause when looping a clip shorter than the preview.
+        if (preview.paused) update();
+    });
+    preview.addEventListener('error', () => {
+        if (document.activeElement === toggle) trigger.focus({preventScroll: true});
+        toggle.hidden = true;
+        enabled = false;
+    });
+
+    return update;
 }
 
 function embedVideo(container, src, title) {
@@ -85,12 +105,13 @@ if (showreel?.showModal) {
     const embed = showreel.querySelector('[data-showreel-embed]');
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', showreel.id);
-    if ('IntersectionObserver' in window) previewShowreel(trigger);
+    const updatePreview = setupPreview(trigger, showreel);
 
     trigger.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         showreel.showModal();
+        updatePreview?.();
         if (video) {
             video.play().catch(() => video.focus());
         } else {
@@ -102,6 +123,7 @@ if (showreel?.showModal) {
     });
     close.addEventListener('click', () => showreel.close());
     showreel.addEventListener('close', async () => {
+        updatePreview?.();
         video?.load();
         embed?.replaceChildren();
         if (document.fullscreenElement === screen) await document.exitFullscreen();

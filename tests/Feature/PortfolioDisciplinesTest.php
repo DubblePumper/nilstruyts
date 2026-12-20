@@ -38,6 +38,24 @@ class PortfolioDisciplinesTest extends TestCase
         }
     }
 
+    public function test_home_share_preview_is_independent_of_the_visible_intro(): void
+    {
+        $this->seed();
+        $intro = 'Van liveproducties tot documentaires.';
+        Setting::current()->update(['intro' => $intro]);
+        $description = 'Bekijk de foto’s en video’s van Nils Truyts en ontdek zijn werk als cameraman en monteur.';
+
+        foreach (['/', '/?v=2'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSeeText($intro)
+                ->assertSee('name="description" content="'.$description.'"', false)
+                ->assertSee('property="og:description" content="'.$description.'"', false)
+                ->assertSee('name="twitter:description" content="'.$description.'"', false)
+                ->assertSee('property="og:image" content="'.url('/images/nils-truyts-portfolio.png').'"', false)
+                ->assertSee('name="twitter:image" content="'.url('/images/nils-truyts-portfolio.png').'"', false);
+        }
+    }
+
     public function test_upgrade_keeps_custom_descriptions_links_and_project_urls(): void
     {
         $migration = require database_path('migrations/2026_12_20_180000_align_portfolio_disciplines.php');
