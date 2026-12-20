@@ -65,7 +65,7 @@
                                 <path d="M7 9h10M7 13h7"/>
                             </svg>
                             @foreach ($services as $service)
-                                <x-icon :name="['Camerawerk' => 'camera', 'Videomontage' => 'cut', 'Liveproductie' => 'live'][$service->title] ?? 'film'"/>
+                                <x-icon :name="$service->icon()"/>
                             @endforeach
                         </template>
                         <button class="contact-input contact-trigger" type="button" id="service-trigger" role="combobox"

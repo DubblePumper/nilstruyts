@@ -16,6 +16,7 @@
     @can('manage-portfolio')
         <nav class="tabs" aria-label="Beheer">
             <a href="{{ route('admin.index') }}" @if(request()->routeIs('admin.index', 'admin.projects.*')) aria-current="page" @endif>Projecten</a>
+            <a href="{{ route('admin.categories.index') }}" @if(request()->routeIs('admin.categories.*')) aria-current="page" @endif>Categorieën</a>
             <a href="{{ route('admin.services.index') }}" @if(request()->routeIs('admin.services.*')) aria-current="page" @endif>Diensten</a>
             <a href="{{ route('admin.settings.edit') }}" @if(request()->routeIs('admin.settings.*')) aria-current="page" @endif>Website</a>
             <a href="{{ route('admin.messages.index') }}" @if(request()->routeIs('admin.messages.*')) aria-current="page" @endif>Berichten</a>

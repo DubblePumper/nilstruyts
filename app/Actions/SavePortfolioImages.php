@@ -14,7 +14,7 @@ use Throwable;
 
 class SavePortfolioImages
 {
-    /** @param array<string, string|int|bool|UploadedFile|null> $data */
+    /** @param array<string, string|int|bool|UploadedFile|array<string|int, string|UploadedFile|null>|null> $data */
     public function handle(Project|Setting $record, array $data): void
     {
         $fields = $record instanceof Project ? ['image'] : ['portrait', 'logo'];
@@ -38,6 +38,33 @@ class SavePortfolioImages
                 }
 
                 $replaced[] = $record->$field;
+            }
+
+            if ($record instanceof Project) {
+                $gallery = $record->gallery;
+                foreach ($data['gallery_alt'] ?? [] as $id => $alt) {
+                    $gallery[$id]['alt'] = $alt;
+                }
+                foreach ($data['remove_gallery'] ?? [] as $id) {
+                    $replaced[] = $gallery[$id]['url'];
+                    unset($gallery[$id]);
+                }
+
+                if (count($gallery) + count($data['gallery_upload'] ?? []) > Project::GALLERY_LIMIT) {
+                    throw ValidationException::withMessages([
+                        'gallery_upload' => 'Er passen maximaal '.Project::GALLERY_LIMIT.' foto’s in de galerij.',
+                    ]);
+                }
+
+                foreach ($data['gallery_upload'] ?? [] as $index => $file) {
+                    $url = $uploaded[] = $this->store($file, 'gallery');
+                    $gallery[pathinfo($url, PATHINFO_FILENAME)] = [
+                        'url' => $url,
+                        'alt' => $data['new_gallery_alt'][$index] ?? null,
+                    ];
+                }
+                $record->gallery = $gallery;
+                unset($data['gallery_upload'], $data['new_gallery_alt'], $data['gallery_alt'], $data['remove_gallery']);
             }
 
             $record->fill($data)->saveOrFail();

@@ -10,8 +10,11 @@ class VideoUrl implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! is_string($value) || ! Video::from($value)) {
-            $fail('Gebruik een geldige HTTPS-link naar een openbare YouTube-video, Vimeo-video of een MP4-bestand.');
+        $video = is_string($value) && str_starts_with($value, 'https://') ? Video::from($value) : null;
+        if (! $video || ($video->isChannel && $attribute !== 'video')) {
+            $fail($attribute === 'video'
+                ? 'Gebruik een HTTPS-link naar een YouTube-video of -kanaal, Vimeo-video of MP4-bestand.'
+                : 'Gebruik een geldige HTTPS-link naar een openbare YouTube-video, Vimeo-video of een MP4-bestand.');
         }
     }
 }

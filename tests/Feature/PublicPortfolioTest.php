@@ -44,7 +44,7 @@ class PublicPortfolioTest extends TestCase
     {
         $this->seed();
         $this->get('/')->assertOk()
-            ->assertSeeText('Foto • Video • Film • Liveproductie')
+            ->assertSeeText('Foto • Video • Montage • Liveproductie')
             ->assertSeeText('Videograaf, cameramaker en editor. Van live sport tot documentaire en creatieve filmprojecten.')
             ->assertDontSeeText(['Film · Video · Liveproductie', 'Fotostudio', 'fotostudio', 'Diafragma', 'kleurcorrectie'])
             ->assertDontSee(['id="studio"', 'data-studio', 'class="lens"', 'id="aperture"', 'data-aperture', 'data-grade'], false)
@@ -58,7 +58,7 @@ class PublicPortfolioTest extends TestCase
 
         Setting::current()->update(['tagline' => 'Mijn eigen kop', 'showreel' => 'https://vimeo.com/1234']);
         $this->get('/')->assertOk()->assertSeeText('Mijn eigen kop')
-            ->assertSee('id="showreel"', false)->assertDontSee('data-open-montage');
+            ->assertSee('<dialog id="showreel"', false)->assertDontSee('data-open-montage');
     }
 
     public function test_social_links_and_home_schema_identify_the_same_profiles(): void
@@ -185,6 +185,7 @@ class PublicPortfolioTest extends TestCase
             ->assertSee('/storage/portrait.webp')->assertSee('Afspelen via Vimeo');
         $this->get(route('projects.show', $project->slug))->assertSee('youtube-nocookie.com/embed/Ab1_qT-VR99')->assertDontSee('<iframe', false);
         $settings->update(['showreel' => 'https://media.example.test/film.mp4']);
-        $this->get('/')->assertSee('data-loop muted playsinline loop', false)->assertSee('controls playsinline', false);
+        $this->get('/')->assertSee('data-preview muted playsinline', false)->assertDontSee('data-loop')
+            ->assertSee('controls playsinline', false);
     }
 }

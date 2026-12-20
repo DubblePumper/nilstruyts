@@ -13,7 +13,7 @@ class ServiceController extends Controller
     public function index(): View
     {
         return view('admin.services.index', [
-            'services' => Service::query()->orderBy('id')->paginate(12),
+            'services' => Service::inDisplayOrder()->paginate(12),
         ]);
     }
 

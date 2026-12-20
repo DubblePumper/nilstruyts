@@ -16,10 +16,23 @@ class Project extends Model
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
-    protected $attributes = ['is_published' => false];
+    public const int GALLERY_LIMIT = 40;
+
+    protected $attributes = ['is_published' => false, 'gallery' => '[]'];
+
+    public function coverImage(): ?string
+    {
+        return $this->image ?? collect($this->gallery)->first()['url'] ?? null;
+    }
 
     protected static function booted(): void
     {
+        static::saving(function (self $project): void {
+            if ($project->isDirty('category')) {
+                $project->category = Category::resolveName($project->category);
+            }
+        });
+
         static::creating(function (self $project): void {
             $base = rtrim(substr(Str::slug($project->title), 0, 225), '-');
             if ($base === '') {
@@ -41,6 +54,7 @@ class Project extends Model
     protected function casts(): array
     {
         return [
+            'gallery' => 'array',
             'is_published' => 'boolean',
             'year' => 'integer',
         ];

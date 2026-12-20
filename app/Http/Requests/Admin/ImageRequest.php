@@ -20,11 +20,19 @@ abstract class ImageRequest extends FormRequest
                 },
             ],
             $field.'_upload' => [
-                'bail', 'nullable', 'file', 'max:2048', 'extensions:jpg,jpeg,png,webp',
-                'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096',
+                'nullable', ...$this->uploadRules(),
                 'prohibits:'.$field,
             ],
             'remove_'.$field => ['sometimes', 'accepted', 'prohibits:'.$field.','.$field.'_upload'],
+        ];
+    }
+
+    /** @return list<string> */
+    protected function uploadRules(): array
+    {
+        return [
+            'bail', 'file', 'max:2048', 'extensions:jpg,jpeg,png,webp',
+            'mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096',
         ];
     }
 

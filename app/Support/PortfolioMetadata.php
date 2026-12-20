@@ -30,11 +30,13 @@ final readonly class PortfolioMetadata
     public function portfolio(LengthAwarePaginator $projects, Collection $services, ?string $category): array
     {
         $number = $projects->currentPage();
-        $title = $this->settings->brand.' | Film en liveproductie';
+        $title = $this->settings->brand;
         $description = 'Bekijk het werk van Nils Truyts. '.$this->settings->intro;
         if ($category !== null || $number > 1) {
             $title = ($category ?? 'Portfolio').' | Nils Truyts'.($number > 1 ? ' · Pagina '.$number : '');
-            $description = 'Projecten van Nils Truyts. '.$projects->getCollection()->pluck('title')->join(', ', ' en ').'.';
+            $description = $projects->isEmpty()
+                ? 'Er zijn nog geen projecten in deze categorie. Bekijk het andere werk van Nils Truyts.'
+                : 'Projecten van Nils Truyts. '.$projects->getCollection()->pluck('title')->join(', ', ' en ').'.';
         }
 
         $page = $this->page($title, $description, $number === 1 ? $this->home : route('home', ['page' => $number]));
@@ -88,9 +90,12 @@ final readonly class PortfolioMetadata
             : $project->role;
         $title = $project->title.' | '.$context.' | Nils Truyts';
         $page = $this->page($title, $project->description, $url);
-        if ($project->image) {
-            $page['shareImage'] = url($project->image);
-            $page['shareAlt'] = self::imageDescription($project);
+        $cover = $project->coverImage();
+        if ($cover) {
+            $page['shareImage'] = url($cover);
+            $page['shareAlt'] = $project->image
+                ? self::imageDescription($project)
+                : (collect($project->gallery)->first()['alt'] ?? 'Foto van '.$project->title);
         }
         $page['schema']['@graph'][] = array_filter([
             '@type' => 'CreativeWork',
@@ -102,7 +107,7 @@ final readonly class PortfolioMetadata
             'creativeWorkStatus' => $project->status,
             'creditText' => 'Nils Truyts · '.$project->role,
             'contributor' => ['@id' => $this->home.'#over'],
-            'image' => $project->image ? $page['shareImage'] : null,
+            'image' => $cover ? $page['shareImage'] : null,
         ]);
         $page['schema']['@graph'][] = [
             '@type' => 'BreadcrumbList',
@@ -158,7 +163,7 @@ final readonly class PortfolioMetadata
             'preview' => Str::limit(Str::squish($description), 159, '…', preserveWords: true),
             'canonical' => $canonical,
             'shareImage' => url('/images/nils-truyts.png'),
-            'shareAlt' => 'Nils Truyts — Foto, video, film en liveproductie',
+            'shareAlt' => 'Nils Truyts Foto/Videografie',
             'schema' => [
                 '@context' => 'https://schema.org',
                 '@graph' => [

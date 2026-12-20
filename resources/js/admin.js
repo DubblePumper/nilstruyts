@@ -181,7 +181,8 @@ function preventImageConflict(field) {
 }
 
 async function prepareImage(file, preview) {
-    if (!supportedTypes.includes(file.type) || file.size > 20 * megabyte) {
+    const supported = file.type ? supportedTypes.includes(file.type) : /\.(jpe?g|png|webp)$/i.test(file.name);
+    if (!supported || file.size > 20 * megabyte) {
         throw new RangeError('Kies een JPG, PNG of WebP van maximaal 20 MB.');
     }
 
@@ -264,6 +265,65 @@ function enhanceUpload(container) {
     });
 }
 
+function enhanceGallery(editor) {
+    const input = editor.querySelector('#gallery_upload');
+    const status = editor.querySelector('[role=status]');
+    const previews = editor.querySelector('[data-gallery-previews]');
+    const template = editor.querySelector('template');
+    const reset = editor.querySelector('button');
+    editor.querySelector('#gallery-size').textContent = 'JPG, PNG of WebP tot 20 MB per foto. Grote beelden worden op dit apparaat verkleind.';
+
+    reset.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('change'));
+        input.focus();
+    });
+
+    input.addEventListener('change', async () => {
+        const files = input.files;
+        reset.hidden = !files.length;
+        previews.hidden = true;
+        previews.replaceChildren();
+        status.classList.remove('invalid');
+        status.textContent = '';
+        input.removeAttribute('aria-invalid');
+        input.setCustomValidity('');
+        if (!files.length) return;
+
+        input.setCustomValidity('Wacht tot de foto’s klaar zijn.');
+        try {
+            if (files.length > 10) throw new RangeError('Kies maximaal 10 foto’s per keer.');
+            const transfer = new DataTransfer();
+            const preview = document.createElement('canvas');
+            for (const [index, file] of Array.from(files).entries()) {
+                status.textContent = `Foto ${index + 1} van ${files.length} voorbereiden…`;
+                const prepared = await prepareImage(file, preview);
+                if (input.files[index] !== file) return;
+                transfer.items.add(prepared);
+
+                const item = template.content.cloneNode(true);
+                item.querySelector('span').textContent = `Beschrijving nieuwe foto ${index + 1} (optioneel)`;
+                const thumbnail = item.querySelector('canvas');
+                const scale = Math.min(1, 540 / Math.max(preview.width, preview.height));
+                thumbnail.width = Math.max(1, Math.round(preview.width * scale));
+                thumbnail.height = Math.max(1, Math.round(preview.height * scale));
+                thumbnail.getContext('2d').drawImage(preview, 0, 0, thumbnail.width, thumbnail.height);
+                previews.append(item);
+            }
+            input.files = transfer.files;
+            previews.hidden = false;
+            status.textContent = 'Klaar om op te slaan. Je kunt nu per foto een beschrijving invullen.';
+            input.setCustomValidity('');
+        } catch (error) {
+            if (input.files !== files || !files.length) return;
+            status.textContent = error instanceof RangeError ? error.message : 'Een foto is niet leesbaar. Controleer je selectie.';
+            status.classList.add('invalid');
+            input.setAttribute('aria-invalid', 'true');
+            input.setCustomValidity(status.textContent);
+        }
+    });
+}
+
 document.querySelectorAll('[data-password-toggle]').forEach(enhancePassword);
 document.querySelectorAll('.input-group input[list]').forEach(enhanceSuggestions);
 document.querySelectorAll('[data-project-preview]').forEach(enhanceProjectPreview);
@@ -278,4 +338,5 @@ document.querySelectorAll('.field textarea').forEach(input => {
 
 if ('createImageBitmap' in window && 'DataTransfer' in window) {
     document.querySelectorAll('[data-image-upload]').forEach(enhanceUpload);
+    document.querySelectorAll('[data-gallery-editor]').forEach(enhanceGallery);
 }

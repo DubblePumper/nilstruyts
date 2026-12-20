@@ -1,5 +1,12 @@
 @props(['video', 'title', 'poster'])
-@if ($video->embed)
+@if ($video->isChannel)
+    <div class="player external-player">
+        <x-picture :src="$poster" :priority="true"/>
+        <a href="{{ $video->url }}" class="pill" rel="noreferrer">
+            Bekijk het YouTube-kanaal <x-icon name="external"/>
+        </a>
+    </div>
+@elseif ($video->embed)
     <div class="player external-player">
         <x-picture :src="$poster" :priority="true"/>
         <div>
@@ -12,4 +19,6 @@
 @else
     <video class="player" aria-label="{{ $title }}" poster="{{ $poster ?: '/logo.webp' }}" src="{{ $video->url }}" controls playsinline preload="none"></video>
 @endif
-<a href="{{ $video->url }}" class="text-link mt-4" rel="noreferrer">Video rechtstreeks openen <x-icon name="external"/></a>
+@unless ($video->isChannel)
+    <a href="{{ $video->url }}" class="text-link mt-4" rel="noreferrer">Video rechtstreeks openen <x-icon name="external"/></a>
+@endunless

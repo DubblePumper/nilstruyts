@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Setting;
@@ -18,7 +19,9 @@ class PortfolioController extends Controller
     public function index(Request $request): View
     {
         $settings = Setting::current();
-        $categories = Project::published()->distinct()->orderBy('category')->pluck('category');
+        $categories = Category::query()->where('show_when_empty', true)
+            ->orWhereHas('projects', fn ($query) => $query->published())
+            ->orderBy('id')->pluck('name');
         $category = $request->query('categorie');
         abort_if($category !== null && ! $categories->containsStrict($category), 404);
         $number = filter_var($request->query('page', 1), FILTER_VALIDATE_INT, [
@@ -30,7 +33,7 @@ class PortfolioController extends Controller
             ->when($category !== null, fn ($query) => $query->where('category', $category))
             ->orderBy('id')->paginate(self::PER_PAGE, page: $number)->appends(['categorie' => $category])->fragment('portfolio');
         abort_if($number > $projects->lastPage(), 404);
-        $services = Service::orderBy('id')->get();
+        $services = Service::inDisplayOrder()->get();
 
         return view('portfolio.home', [
             ...(new PortfolioMetadata($settings))->portfolio($projects, $services, $category),

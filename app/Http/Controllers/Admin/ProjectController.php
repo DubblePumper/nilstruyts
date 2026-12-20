@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\SavePortfolioImages;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProjectRequest;
+use App\Models\Category;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -29,7 +30,7 @@ class ProjectController extends Controller
     {
         return view('admin.projects.form', [
             'project' => $project,
-            'categories' => Project::query()->distinct()->orderBy('category')->limit(100)->pluck('category'),
+            'categories' => Category::query()->orderBy('id')->pluck('name'),
         ]);
     }
 
@@ -49,6 +50,9 @@ class ProjectController extends Controller
     {
         $project->delete();
         $this->images->removeUpload($project->image);
+        foreach ($project->gallery as $photo) {
+            $this->images->removeUpload($photo['url']);
+        }
 
         return to_route('admin.index')->with('status', 'Project verwijderd.');
     }

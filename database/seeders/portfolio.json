@@ -14,7 +14,7 @@
   "projects": [
     {
       "title": "Eendracht Aalst",
-      "category": "Sport",
+      "category": "Liveproductie",
       "role": "Camerawerk · Livestreaming",
       "description": "Bij Eendracht Aalst film ik wedstrijden voor de livestream. De uitdaging is om het spel te volgen én te zien wat er net buiten beeld gebeurt. Wanneer blijf ik breed om de opbouw te tonen? Wanneer ga ik dichterbij om de reactie na een doelpunt te vangen?",
       "image": "/images/sport.webp",
@@ -24,7 +24,7 @@
     },
     {
       "title": "Rode Kruis Ninove",
-      "category": "Documentaire",
+      "category": "Camerawerk",
       "role": "Conceptontwikkeling",
       "description": "Wat brengt iemand ertoe om vrije tijd te maken voor een ander? In dit documentaireconcept wil ik de vrijwilligers van Rode Kruis Ninove volgen. Hun persoonlijke verhalen en het werk achter de schermen vormen het vertrekpunt voor de film.",
       "image": "/images/docu.webp",
@@ -34,7 +34,7 @@
     },
     {
       "title": "Filmopleiding",
-      "category": "Schoolprojecten",
+      "category": "Videomontage",
       "role": "Camerawerk · Montage",
       "description": "Vier jaar lang werkte ik tijdens mijn filmopleiding aan audiovisuele opdrachten. Van de eerste kadrering tot de laatste knip onderzocht ik hoe een scène verandert met een ander standpunt, een langere stilte of een snellere montage.",
       "image": "/images/film.webp",
@@ -57,8 +57,8 @@
       "description": "Ik breng wedstrijden en evenementen live in beeld, zodat ook wie thuis kijkt de actie kan volgen."
     },
     {
-      "title": "Documentaire & reportage",
-      "description": "Ik vertrek vanuit een vraag en geef mensen de ruimte om zelf hun verhaal te vertellen, in interviews en op locatie."
+      "title": "Fotografie",
+      "description": "Van evenementen en portretten tot bijzondere momenten. Sfeer, compositie en oog voor detail staan centraal in elk beeld."
     }
   ]
 }

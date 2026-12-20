@@ -1,23 +1,50 @@
 <section class="hero" aria-labelledby="headline">
     @if ($showreel && ! $showreel->embed)
-        <video data-loop muted playsinline loop preload="none" src="{{ $showreel->url }}" aria-hidden="true"></video>
+        <video data-preview muted playsinline preload="none" aria-hidden="true"></video>
     @endif
     <div class="shell hero-stage">
         <div class="hero-copy">
-            <p class="kicker">Foto • Video • Film • Liveproductie</p>
+            <p class="kicker">Foto • Video • Montage • Liveproductie</p>
             <h1 id="headline" @class(['compact' => Str::length($settings->tagline) > 30])>{{ $settings->tagline }}</h1>
             <p class="lede">{{ $settings->intro }}</p>
-            <div class="flex flex-wrap items-center gap-3">
+            <div>
                 <a href="#portfolio" class="pill">Bekijk mijn werk <x-icon name="arrow" class="rotate-90"/></a>
-                @if ($showreel)
-                    <a class="play-link" href="#showreel"><x-icon name="play"/> Showreel</a>
-                    @if (! $showreel->embed)
-                        <button type="button" class="circle" data-loop-toggle aria-label="Achtergrondvideo afspelen" hidden>
-                            <x-icon name="play"/><x-icon name="pause"/>
-                        </button>
-                    @endif
-                @endif
             </div>
         </div>
+        @if ($showreel)
+            <div class="hero-reel">
+                <a class="reel-link" data-open-showreel href="{{ $showreel->url }}" rel="noreferrer"
+                    @if($showreel->embed) aria-describedby="showreel-privacy" @endif>
+                    <span class="circle"><x-icon name="play"/></span>
+                    <span>Showreel <span class="sr-only">afspelen</span></span>
+                </a>
+                @if ($showreel->embed)
+                    <p id="showreel-privacy">
+                        Afspelen via {{ $showreel->provider }} deelt je IP-adres en browsergegevens met die dienst.
+                        <a href="{{ route('privacy') }}">Meer uitleg</a>
+                    </p>
+                @else
+                    <button class="play-link" type="button" data-skip-preview hidden>
+                        <x-icon name="pause"/> Voorbeeld stoppen
+                    </button>
+                @endif
+            </div>
+        @endif
     </div>
 </section>
+@if ($showreel)
+    <dialog id="showreel" class="montage" aria-labelledby="showreel-title">
+        <div class="showreel-screen">
+            <div class="montage-bar">
+                <p id="showreel-title" class="montage-label">Showreel</p>
+                <button class="montage-close" type="button" data-close-showreel autofocus>Sluiten <x-icon name="close"/></button>
+            </div>
+            @if ($showreel->embed)
+                <div data-showreel-embed="{{ $showreel->embed }}"></div>
+            @else
+                <video aria-label="Showreel" src="{{ $showreel->url }}" controls playsinline preload="none"></video>
+            @endif
+            <a class="text-link" href="{{ $showreel->url }}" rel="noreferrer">Video rechtstreeks openen <x-icon name="external"/></a>
+        </div>
+    </dialog>
+@endif

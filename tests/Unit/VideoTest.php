@@ -26,6 +26,33 @@ class VideoTest extends TestCase
         $this->assertSame($embed, Video::from($url)?->embed);
     }
 
+    public function test_youtube_channel_addresses_are_distinct_from_video_ids(): void
+    {
+        foreach (['@ClubTV', '@Club-TV/streams', 'channel/UC'.str_repeat('A', 22), 'user/ClubTV', 'c/ClubTV/videos/'] as $path) {
+            $url = 'https://www.youtube.com/'.$path;
+            $channel = Video::from($url);
+            $this->assertTrue($channel->isChannel);
+            $this->assertSame($url, $channel->url);
+            $this->assertNull($channel->embed);
+        }
+        foreach (['https://youtu.be/@ClubTV', 'https://www.youtube.com/redirect?url=bad',
+            'https://youtube.com/@ClubTV/../redirect', 'https://youtube.com.example.org/@ClubTV',
+            'https://youtube.com/channel/invalid', 'https://youtube.com/@'] as $url) {
+            $this->assertNull(Video::from($url));
+        }
+    }
+
+    public function test_local_video_paths_only_accept_generated_showreel_filenames(): void
+    {
+        $file = str_repeat('T', 40).'.mp4';
+        $path = '/storage/showreels/'.$file;
+        $this->assertSame('showreels/'.$file, Video::localShowreelPath($path));
+        $this->assertSame('MP4', Video::from($path)->provider);
+        foreach (['/storage/showreels/../'.$file, '/storage/portfolio/'.$file, $path.'.php', $path.'?query=1'] as $bad) {
+            $this->assertNull(Video::from($bad));
+        }
+    }
+
     public function test_direct_file_and_invalid_inputs(): void
     {
         $file = 'https://media.example.test/show.MP4?v=3';

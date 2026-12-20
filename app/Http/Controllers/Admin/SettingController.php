@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\SavePortfolioImages;
+use App\Actions\SaveWebsiteSettings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SettingRequest;
 use App\Models\Setting;
@@ -16,9 +16,9 @@ class SettingController extends Controller
         return view('admin.settings', ['settings' => Setting::current()]);
     }
 
-    public function update(SettingRequest $request, SavePortfolioImages $images): RedirectResponse
+    public function update(SettingRequest $request, SaveWebsiteSettings $save): RedirectResponse
     {
-        $images->handle(Setting::current(), $request->validated());
+        $save->handle(Setting::current(), $request->validated());
 
         return to_route('admin.settings.edit')->with('status', 'Website bijgewerkt.');
     }

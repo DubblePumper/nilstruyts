@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
@@ -17,6 +18,8 @@ Route::prefix('beheer')->group(function (): void {
         Route::get('/', [ProjectController::class, 'index'])->name('index');
         Route::resource('projecten', ProjectController::class)
             ->except(['index', 'show'])->parameters(['projecten' => 'project'])->names('projects');
+        Route::resource('categorieen', CategoryController::class)
+            ->except(['show'])->parameters(['categorieen' => 'category'])->names('categories');
         Route::resource('diensten', ServiceController::class)
             ->except(['show'])->parameters(['diensten' => 'service'])->names('services');
 

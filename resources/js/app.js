@@ -28,64 +28,92 @@ if (menu) {
     });
 }
 
-function setupBackgroundVideo(hero) {
-    const loop = hero.querySelector('[data-loop]');
-    if (!loop) return;
-    const toggle = hero.querySelector('[data-loop-toggle]');
+function previewShowreel(trigger) {
+    const preview = document.querySelector('[data-preview]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let motion = !reduced.matches && !navigator.connection?.saveData;
-    let visible = true;
+    if (!preview || reduced.matches || navigator.connection?.saveData || document.hidden) return;
 
-    function updateLoop() {
-        if (motion && visible && !document.hidden && !document.querySelector('dialog[open]')) {
-            loop.play().catch(() => {
-                if (loop.error) toggle.hidden = true;
-            });
-        } else {
-            loop.pause();
-        }
+    const skip = document.querySelector('[data-skip-preview]');
+    const timeout = setTimeout(finish, 6000);
+    const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) finish();
+    });
+
+    function finish() {
+        if (!preview.isConnected) return;
+        const restoreFocus = document.activeElement === skip;
+        clearTimeout(timeout);
+        observer.disconnect();
+        preview.pause();
+        preview.removeAttribute('src');
+        preview.load();
+        preview.remove();
+        skip.hidden = true;
+        trigger.inert = false;
+        if (restoreFocus) trigger.focus({preventScroll: true});
     }
 
-    toggle.hidden = false;
-    const showState = playing => {
-        loop.classList.toggle('is-playing', playing);
-        toggle.classList.toggle('playing', playing);
-        toggle.setAttribute('aria-label', playing ? 'Achtergrondvideo pauzeren' : 'Achtergrondvideo afspelen');
-    };
-    loop.addEventListener('playing', () => showState(true));
-    loop.addEventListener('pause', () => showState(false));
-    loop.addEventListener('error', () => {
-        showState(false);
-        toggle.hidden = true;
+    trigger.inert = true;
+    skip.hidden = false;
+    skip.addEventListener('click', finish);
+    reduced.addEventListener('change', finish, {once: true});
+    document.addEventListener('visibilitychange', finish, {once: true});
+    observer.observe(preview);
+    preview.addEventListener('ended', finish);
+    preview.addEventListener('timeupdate', () => {
+        if (preview.currentTime >= 4) finish();
     });
-    toggle.addEventListener('click', () => {
-        motion = loop.paused;
-        updateLoop();
-    });
-    reduced.addEventListener('change', () => {
-        if (reduced.matches) motion = false;
-        updateLoop();
-    });
-    document.addEventListener('visibilitychange', updateLoop);
-    new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        updateLoop();
-    }).observe(hero);
+    preview.src = trigger.href;
+    preview.play().catch(finish);
 }
 
-const hero = document.querySelector('.hero');
-if (hero) setupBackgroundVideo(hero);
+function embedVideo(container, src, title) {
+    const iframe = document.createElement('iframe');
+    iframe.title = title;
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+    iframe.src = src;
+    container.replaceChildren(iframe);
+    return iframe;
+}
+
+const showreel = document.querySelector('#showreel');
+if (showreel?.showModal) {
+    const trigger = document.querySelector('[data-open-showreel]');
+    const screen = showreel.querySelector('.showreel-screen');
+    const close = showreel.querySelector('[data-close-showreel]');
+    const video = showreel.querySelector('video');
+    const embed = showreel.querySelector('[data-showreel-embed]');
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', showreel.id);
+    if ('IntersectionObserver' in window) previewShowreel(trigger);
+
+    trigger.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showreel.showModal();
+        if (video) {
+            video.play().catch(() => video.focus());
+        } else {
+            embedVideo(embed, embed.dataset.showreelEmbed, 'Showreel');
+        }
+        if (document.fullscreenEnabled) {
+            screen.requestFullscreen().catch(() => close.focus());
+        }
+    });
+    close.addEventListener('click', () => showreel.close());
+    showreel.addEventListener('close', async () => {
+        video?.load();
+        embed?.replaceChildren();
+        if (document.fullscreenElement === screen) await document.exitFullscreen();
+        trigger.focus({preventScroll: true});
+    });
+}
 
 document.querySelectorAll('[data-embed]').forEach(link => {
     link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        const iframe = document.createElement('iframe');
-        iframe.title = link.dataset.title;
-        iframe.allow = 'autoplay; fullscreen; picture-in-picture';
-        iframe.src = link.dataset.embed;
-        link.closest('.player').replaceChildren(iframe);
-        iframe.focus();
+        embedVideo(link.closest('.player'), link.dataset.embed, link.dataset.title).focus();
     });
 });
 

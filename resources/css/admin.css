@@ -57,8 +57,12 @@
         body:not(.sign-in) .tools > .link { display: none; }
     }
     .tabs {
-        @apply flex flex-wrap justify-between order-last w-full gap-x-2 sm:gap-x-6 sm:justify-start lg:order-none lg:w-auto;
+        @apply flex flex-wrap justify-between order-last w-full gap-x-2 sm:gap-x-6 sm:justify-start xl:order-none xl:w-auto;
         a { @apply relative flex items-center min-h-11 text-paper text-sm sm:text-base font-semibold; }
+        @media (width < 26rem) {
+            @apply justify-center gap-x-4;
+            a { @apply min-w-max basis-1/4 justify-center; }
+        }
         a::after {
             content: '';
             @apply absolute inset-x-0 bottom-0 h-0.5 bg-brand;

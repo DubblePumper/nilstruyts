@@ -1,15 +1,18 @@
 @extends('admin.layout', ['title' => 'Projecten'])
 
 @section('action')
-    <a class="button" href="{{ route('admin.projects.create') }}"><x-icon name="plus"/> Nieuw project</a>
+    <div class="flex flex-wrap items-center gap-4">
+        <a class="button secondary" href="{{ route('admin.categories.index') }}">Categorieën beheren</a>
+        <a class="button" href="{{ route('admin.projects.create') }}"><x-icon name="plus"/> Nieuw project</a>
+    </div>
 @endsection
 
 @section('content')
     <div class="records">
         @forelse($projects as $project)
             <article class="row">
-                @if($project->image)
-                    <div class="still"><img src="{{ $project->image }}" width="320" height="180" alt="" loading="lazy" referrerpolicy="no-referrer"></div>
+                @if($project->coverImage())
+                    <div class="still"><img src="{{ $project->coverImage() }}" width="320" height="180" alt="" loading="lazy" referrerpolicy="no-referrer"></div>
                 @else
                     <div class="still"><x-icon name="camera"/><span>Geen beeld</span></div>
                 @endif

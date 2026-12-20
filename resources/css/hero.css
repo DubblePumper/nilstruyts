@@ -26,9 +26,42 @@
 .hero .pill:hover {background: var(--action)}
 .play-link {padding: .8rem 1rem}
 .play-link:hover {color: var(--color-accent)}
-.hero video {position: absolute; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0}
-.hero video.is-playing {opacity: .23}
-[data-loop-toggle]:not(.playing) .icon:last-child, [data-loop-toggle].playing .icon:first-child {display: none}
+.hero [data-preview] {
+    position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover;
+    opacity: .6; mask-image: linear-gradient(95deg, #0002, #0003 55%, #000 85%);
+}
+.hero-reel {
+    position: relative; flex: 0 0 33%; margin-left: auto;
+    display: grid; justify-items: center; gap: .85rem;
+    text-align: center;
+}
+.reel-link {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 1rem;
+    font-weight: 700; font-size: 1.1rem; letter-spacing: .01em;
+}
+.reel-link[inert] {visibility: hidden}
+.reel-link:not([inert]) {animation: shot-rise .4s var(--ease-shot) backwards}
+.reel-link .circle {
+    width: clamp(5.5rem, 8vw, 8.5rem); height: auto; aspect-ratio: 1;
+    border-color: #b6deffab; background: #1173c838;
+    box-shadow: 0 0 4.5rem #0088ff52, inset 0 0 1.75rem #1290ff26;
+}
+.reel-link .icon {width: 46%; height: 46%; margin-left: 5%}
+.reel-link:is(:hover, :focus-visible) .circle {background: var(--action); border-color: var(--color-paper)}
+.hero-reel [data-skip-preview] {
+    position: absolute; align-self: center; background: #080a11dc; border: 1px solid #ffffff73;
+    border-radius: var(--radius-frame); font-size: .9rem;
+}
+#showreel-privacy {max-width: 33ch; font-size: .85rem; color: var(--muted)}
+#showreel-privacy a {text-decoration: underline; text-underline-offset: .2em}
+#showreel[open] {display: block}
+.showreel-screen {
+    display: grid; grid-template-rows: auto minmax(7rem, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+    height: 100%; background: black; color: var(--color-paper);
+}
+.showreel-screen :is(video, iframe) {width: 100%; height: 100%; object-fit: contain}
+.showreel-screen [data-showreel-embed] {min-height: 0}
+.showreel-screen .text-link {justify-self: center; padding: .8rem 1rem; font-size: .9rem}
 .hero-copy > * {animation: shot-rise .52s var(--ease-shot) backwards}
 .hero-copy h1 {animation-delay: .04s}
 .hero-copy .lede {animation-delay: .1s}
@@ -40,7 +73,13 @@
 }
 @media (max-width: 46rem) {
     .hero-stage {min-height: min(63svh, 34rem); padding-block: clamp(3.75rem, 12vw, 5rem)}
+    .hero-stage:has(.hero-reel) {flex-direction: column; justify-content: center; gap: 1.5rem}
+    .hero-reel {flex: none; max-width: 100%; justify-items: end; text-align: right}
+    .hero [data-preview] {mask-image: linear-gradient(#0002, #0003 77%, #000)}
+    .reel-link {flex-direction: row-reverse; gap: .85rem; font-size: 1rem}
+    .reel-link .circle {width: 3.75rem}
+    .hero-reel [data-skip-preview] {width: max-content; max-width: calc(100vw - 2 * var(--gutter))}
     .hero h1 {font-size: min(17vw, 6.5rem); margin-block: .32em .36em}
     .hero h1.compact {font-size: min(11.5vw, 4.25rem)}
-    .hero-copy .kicker {font-size: clamp(.61rem, 2.85vw, .76rem); letter-spacing: .14em}
+    .hero-copy .kicker {font-size: clamp(.61rem, 2.85vw, .76rem); letter-spacing: .12em}
 }

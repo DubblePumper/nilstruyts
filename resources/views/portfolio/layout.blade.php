@@ -20,7 +20,7 @@
     <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:image" content="{{ $shareImage }}">
     <meta property="og:image:alt" content="{{ $shareAlt }}">
-    @if (empty($project->image))
+    @if (! isset($project) || ! $project->coverImage())
         <meta property="og:image:type" content="image/png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">

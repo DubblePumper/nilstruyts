@@ -5,12 +5,6 @@
 @if (! $showreel && $spotlights->isNotEmpty())
     @include('portfolio.montage')
 @endif
-@if ($showreel)
-    <section id="showreel" class="shell block-section">
-        <h2>Showreel<span class="period">.</span></h2>
-        <x-player :video="$showreel" title="Showreel" poster="/logo.webp"/>
-    </section>
-@endif
 <section class="shell block-section" id="portfolio">
     <div class="section-top">
         <div>
@@ -43,7 +37,7 @@
             @forelse ($projects as $item)
                 <a href="{{ route('projects.show', $item->slug) }}" class="work">
                     <div class="cover">
-                        <x-picture :src="$item->image" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"/>
+                        <x-picture :src="$item->coverImage()" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"/>
                         <span class="type">{{ $item->category }}</span>
                         <span class="finder" aria-hidden="true"></span>
                         <span class="circle"><x-icon :name="$item->video ? 'play' : 'external'"/></span>
@@ -76,7 +70,7 @@
         @forelse ($services as $service)
             <details id="dienst-{{ $service->id }}" @if($loop->first) open @endif>
                 <summary>
-                    <x-icon :name="['Camerawerk' => 'camera', 'Videomontage' => 'cut', 'Liveproductie' => 'live'][$service->title] ?? 'film'"/>
+                    <x-icon :name="$service->icon()"/>
                     {{ $service->title }} <x-icon name="plus"/>
                 </summary>
                 <p>{{ $service->description }}</p>

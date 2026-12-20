@@ -1,6 +1,6 @@
 # Nils Truyts Foto/Videografie
 
-Nederlandstalig portfolio voor foto, video, film en liveproductie met Laravel 13, Blade, SQLite, Tailwind CSS 4 en Vite. De publieke pagina’s en het contactformulier werken ook zonder JavaScript. Met JavaScript kun je wisselen tussen raster en lijst en projectbeelden vergroten.
+Nederlandstalig portfolio voor foto, video, montage en liveproductie met Laravel 13, Blade, SQLite, Tailwind CSS 4 en Vite. De publieke pagina’s en het contactformulier werken ook zonder JavaScript. Met JavaScript kun je wisselen tussen raster en lijst en projectbeelden vergroten.
 
 ## Lokaal starten
 
@@ -35,9 +35,12 @@ De opdracht `portfolio:setup` is beperkt tot de lokale omgeving. Ze maakt alleen
 ## Inhoud en media
 
 - In **Projecten** kies je per project de categorie, rol, status, het jaartal, de beschrijving, het beeld en de video. Een concept verschijnt niet op de publieke pagina’s of in de sitemap. Geüploade media hebben zelf een openbare URL.
+- In **Categorieën** kun je namen toevoegen of wijzigen. Een naamswijziging geldt ook voor alle gekoppelde projecten en concepten. Verwijderen kan zodra er geen projecten meer gekoppeld zijn. Je kunt ook een nieuwe naam typen bij een project. De vier oorspronkelijke filters zijn standaard zichtbaar. Een nieuwe of hernoemde categorie verschijnt zodra er een gepubliceerd project in staat.
+- Onder **Projecten → Fotogalerij** voeg je maximaal 10 foto’s per keer toe, tot 40 per project. Beschrijf elke foto kort. Zonder apart projectbeeld dient de eerste foto als omslag en als deelafbeelding. Bij een video of apart projectbeeld staat de reeks eronder. De bezoeker kan vegen of de pijlen gebruiken.
 - Onder **Website** beheer je logo, portret, teksten, telefoon, e-mail en showreel. Het domeinveld is administratief. De echte hostnaam komt uit `APP_URL` en de DNS-instellingen van de host.
 - Zonder showreel kan de bezoeker bij het portfolio een fotomontage afspelen van de eerste drie gepubliceerde projecten met eigen beeld. De meegeleverde illustraties tellen niet mee. De optionele muziek staat standaard uit. De site respecteert de systeemvoorkeur voor minder beweging.
-- Gebruik voor video een openbare HTTPS-link naar YouTube, Vimeo of een MP4-bestand. Een MP4-showreel kan gedempt op de achtergrond afspelen. De bezoeker kan hem pauzeren. Bij verminderde beweging of databesparing start hij handmatig. YouTube en Vimeo laden na een klik. Voorzie bij eigen video's ondertitels en waar nodig een transcript of audiobeschrijving.
+- Gebruik voor video een openbare HTTPS-link naar YouTube, Vimeo of een MP4-bestand. Een YouTube-kanaallink bij een project toont een knop naar het kanaal. YouTube- en Vimeo-spelers laden na een klik. Voorzie bij eigen video's ondertitels en waar nodig een transcript of audiobeschrijving.
+- Onder **Website → Showreel** kun je ook een MP4-bestand tot 80 MB uploaden, bij voorkeur H.264. De banner toont de eerste vier seconden gedempt en biedt een knop om de volledige video op het hele scherm af te spelen. Bij verminderde beweging of databesparing verschijnt de knop meteen. Zonder JavaScript opent de link rechtstreeks. Laat de velden leeg om de huidige showreel te behouden.
 - Kies voor logo, projectbeeld of portret een HTTPS-link of upload JPG, PNG of WebP. Ondersteunde browsers verkleinen bestanden tot 20 MB lokaal. De server accepteert maximaal 2 MB en 4096 × 4096 pixels per bestand en slaat uploads opnieuw op in WebP. Houd rekening met de hostlimieten voor POST en uploads.
 - **Diensten** beheert de lijst op de startpagina en de keuzes in het contactformulier. **Berichten** bevat de contactaanvragen en de verzendstatus. Naam, e-mail en bericht worden versleuteld opgeslagen. Een gekozen dienst en voorkeursdatum staan bovenaan het bericht. De kalender gebruikt de Belgische datum. Een aanvraag reserveert geen tijdslot.
 - De huisstijl gebruikt het V4-logo, het oorspronkelijke icoon, blauw en het systeemlettertype. De drie sfeerbeelden in `public/images` zijn AI-illustraties. Vervang ze in **Projecten** door eigen materiaal.
@@ -63,6 +66,8 @@ Serveer uitsluitend `public/` via HTTPS. Zet `APP_ENV=production`, `APP_DEBUG=fa
 Voor een eigen server gebruik je `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`, `php artisan migrate --force --seed`, `php artisan storage:link` en `php artisan optimize`. Zorg vooraf voor een lege SQLite-database bij de eerste installatie of een consistente back-up bij een update. Houd database en `storage/app` op permanente opslag. De PHP-gebruiker moet kunnen schrijven naar de databasemap, `storage` en `bootstrap/cache`. Maak de beheerder eenmalig aan via de terminal.
 
 De VPS gebruikt Docker Compose in `/opt/nilstruyts`. De webserver, PHP en de scheduler draaien in afzonderlijke containers. `current` verwijst naar de actieve versie in `releases`. De database, uploads en configuratie blijven onder `shared` bewaard bij een update. Laat de bestaande scheduler als enige de geplande taken uitvoeren.
+
+Voor uploads gebruikt PHP `upload_max_filesize=80M` en `post_max_size=88M`. Nginx laat maximaal 88 MB toe op `/beheer/website` en 24 MB op de schrijfroutes van `/beheer/projecten`. Reserveer voldoende tijdelijke ruimte in beide containers. Laat onder `/storage/` uitsluitend gegenereerde bestandsnamen met 40 letters of cijfers toe, als WebP in `portfolio/` en als MP4 in `showreels/`. Test na herconfiguratie ook de HTTP-rangeverzoeken voor video.
 
 Voer op de VPS vanuit de projectmap de gewenste beheeropdracht uit.
 
