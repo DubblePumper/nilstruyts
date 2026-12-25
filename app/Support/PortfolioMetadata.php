@@ -12,8 +12,9 @@ use Illuminate\Support\Str;
 final readonly class PortfolioMetadata
 {
     private const array PROFILES = [
-        'instagram' => 'https://www.instagram.com/nils.tr_/',
+        'instagram' => 'https://www.instagram.com/nils.truyts/',
         'facebook' => 'https://www.facebook.com/nils.tr',
+        'linkedin' => 'https://www.linkedin.com/in/nils-truyts-8981b2252/',
     ];
 
     private string $home;

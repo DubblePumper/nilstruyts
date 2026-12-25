@@ -22,6 +22,11 @@
         @case('facebook')
             <path fill="currentColor" stroke="none" d="M22 12a10 10 0 1 0-11.6 9.87v-7H7.86V12h2.54V9.8c0-2.52 1.5-3.9 3.8-3.9 1.1 0 2.25.2 2.25.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.55V12h2.77l-.44 2.87h-2.33v7A10 10 0 0 0 22 12Z"/>
             @break
+        @case('linkedin')
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke-width="2"/>
+            <circle cx="7.5" cy="8" r="1.15" fill="currentColor" stroke="none"/>
+            <path stroke-width="2" d="M7.5 11.5v5M11.5 16.5v-5m0 2.2a2.5 2.5 0 0 1 5 0v2.8"/>
+            @break
         @case('photo') <path d="M3.5 6.5H7l1.8-3h6.4l1.8 3h3.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.25"/><path d="M18.5 9.5h.5"/> @break
         @case('camera') <rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4z"/> @break
         @case('cut') <circle cx="6" cy="6" r="3.3"/><circle cx="6" cy="18" r="3.3"/><path d="M8.5 8.5 20 20M8.5 15.5 20 4"/> @break

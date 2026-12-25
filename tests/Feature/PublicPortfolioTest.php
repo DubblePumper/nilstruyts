@@ -73,15 +73,16 @@ class PublicPortfolioTest extends TestCase
         $this->assertCount(4, $graph->where('@type', 'Service'));
 
         $profiles = [
-            'instagram' => 'https://www.instagram.com/nils.tr_/',
-            'facebook' => 'https://www.facebook.com/nils.tr',
+            'instagram' => ['https://www.instagram.com/nils.truyts/', 'Instagram'],
+            'facebook' => ['https://www.facebook.com/nils.tr', 'Facebook'],
+            'linkedin' => ['https://www.linkedin.com/in/nils-truyts-8981b2252/', 'LinkedIn'],
         ];
-        foreach ($profiles as $network => $url) {
+        foreach ($profiles as $network => [$url, $label]) {
             $this->assertContains($url, $person['sameAs']);
             foreach (['#contact', 'footer'] as $location) {
                 $link = $home->querySelector("$location .social-links:not([hidden]) a[data-profile='$network']:not([hidden])");
                 $this->assertSame($url, $link?->getAttribute('href'));
-                $this->assertStringContainsString(ucfirst($network), $link->getAttribute('aria-label'));
+                $this->assertSame('Nils Truyts op '.$label, $link->getAttribute('aria-label'));
                 $this->assertNotNull($link->querySelector('svg:not([hidden]) > *'));
             }
         }

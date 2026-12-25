@@ -27,7 +27,10 @@ def check_portfolio(browser: Browser, javascript: bool) -> None:
     expect(page.locator(".hero .pill")).to_have_attribute("href", "#portfolio")
     for location in ["#contact", "footer"]:
         links = page.locator(location + " .social-links a")
-        expect(links).to_have_count(2)
+        expect(links).to_have_count(3)
+        expect(page.locator(location).get_by_role("link", name="Nils Truyts op LinkedIn", exact=True)).to_have_attribute(
+            "href", "https://www.linkedin.com/in/nils-truyts-8981b2252/"
+        )
         for link in links.all():
             expect(link).to_be_visible()
             expect(link).to_have_attribute("target", "_blank")
