@@ -60,7 +60,7 @@ a, button {transition: color .22s, background-color .22s, border-color .22s}
 .pill:active {transform: translateY(1px)}
 .text-link, .back {color: var(--color-accent); min-height: 2rem}
 .muted {color: var(--muted)}
-.period {color: inherit}
+.period {color: var(--color-accent)}
 .page-meter {
     position: fixed; inset: 0 0 auto; height: 3px; z-index: 10;
     transform: scaleX(0); transform-origin: left; background: var(--color-accent); pointer-events: none;
@@ -150,7 +150,20 @@ h3 {font-weight: 750; line-height: 1.2; letter-spacing: -.035em; font-size: clam
 #over:not(.two-col) h2 {margin-bottom: 1.2rem}
 [data-open-montage] {margin-bottom: 1.2rem; padding-inline: 0; color: var(--color-accent)}
 footer {padding-block: 1.8rem; color: var(--muted); border-top: 1px solid var(--color-edge); font-size: .85rem}
-footer a {padding-block: .35rem}
+footer a, footer button {padding-block: .35rem}
+footer button:hover {color: var(--color-accent)}
+#cookie-choice {
+    position: sticky; bottom: 0; z-index: 4; background: var(--color-panel);
+    padding-block: 1rem max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-edge);
+    font-size: .94rem; box-shadow: 0 -1rem 2rem #0002;
+}
+#cookie-choice .pill {min-height: 2.75rem; padding: .65rem 1rem; font-size: .94rem}
+@media (max-height: 30rem) {
+    #cookie-choice {position: static}
+}
+@media (min-height: 30rem) {
+    :root:has(#cookie-choice:not([hidden])) {scroll-padding-bottom: 12rem}
+}
 
 .detail {padding-block: clamp(2rem,4vw,5rem) var(--section)}
 .detail .back {margin-bottom: 3rem; gap: 1rem}
@@ -172,7 +185,7 @@ img.player {object-fit: cover; max-height: 72svh}
     background: var(--color-panel); border-radius: var(--radius-frame);
 }
 .next-work {display: block; margin-top: var(--section); padding-top: 2.5rem; border-top: 1px solid var(--color-edge); transition: color .25s}
-.next-work span:last-child {display: flex; align-items: center; gap: 1rem; justify-content: space-between; font: 700 clamp(2.25rem,5vw,5rem)/1.15 var(--font-display); margin-top: .7rem; letter-spacing: -.043em}
+.next-work > span:last-child {display: flex; align-items: center; gap: 1rem; justify-content: space-between; font: 700 clamp(2.25rem,5vw,5rem)/1.15 var(--font-display); margin-top: .7rem; letter-spacing: -.043em}
 .next-work .icon {width: 1em; height: 1em}
 .prose {max-width: 49rem}
 .prose h2 {font-size: clamp(1.6rem, 3vw, 2.3rem); margin-top: 2.5rem}

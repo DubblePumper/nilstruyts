@@ -1,6 +1,7 @@
 import './contact.js';
 import './montage.js';
 import './chapters.js';
+import './analytics.js';
 
 document.documentElement.classList.add('js');
 

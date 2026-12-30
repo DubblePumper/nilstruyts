@@ -1,7 +1,7 @@
 <section class="shell block-section two-col" id="contact" aria-labelledby="contact-title">
     <div>
         <p class="kicker">04 / Contact</p>
-        <h2 id="contact-title">Samenwerken.</h2>
+        <h2 id="contact-title">Samenwerken<span class="period">.</span></h2>
         <p class="contact-intro">Wat wil je laten filmen, waar en wanneer? Heb je al beelden? Vertel me dan wat je ermee wil maken.</p>
         <address class="contact-details">
             <a href="mailto:{{ $settings->email }}">

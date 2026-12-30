@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-    <h1>De website is tijdelijk niet beschikbaar.</h1>
+    <h1>De website is tijdelijk niet beschikbaar<svg width=".25em" height=".25em" aria-hidden="true"><text y="100%" fill="#0072d4">.</text></svg></h1>
     <p>Probeer het over enkele minuten opnieuw.</p>
     <a href="/">Terug naar de startpagina</a>
 </main>

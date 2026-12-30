@@ -4,7 +4,7 @@
 <article id="project" class="shell detail">
     <a class="back" href="{{ route('home') }}#portfolio"><x-icon name="arrow" class="rotate-180"/> Alle projecten</a>
     <p class="kicker">{{ $project->category }} @if($project->year)<span>/</span>{{ $project->year }}@endif</p>
-    <h1>{{ $project->title }}<span class="period">.</span></h1>
+    <h1><x-title-text :text="$project->title" :append-period="true"/></h1>
     <div @class(['project-notes', 'two-col' => $video || $project->image || $project->gallery])>
         <section>
             <h2>Over het project<span class="period">.</span></h2>
@@ -31,7 +31,7 @@
                 </div>
                 <dialog id="still" aria-labelledby="still-title">
                     <div class="still-caption">
-                        <p id="still-title">{{ $project->title }}</p>
+                        <p id="still-title"><x-title-text :text="$project->title"/></p>
                         <button class="circle" type="button" aria-label="Beeld sluiten" autofocus><x-icon name="close"/></button>
                     </div>
                     <x-picture :src="$project->image" :alt="$shareAlt"/>
@@ -65,7 +65,7 @@
     @if ($next)
         <a class="next-work" href="{{ route('projects.show', $next->slug) }}">
             <span class="kicker">Volgend project</span>
-            <span>{{ $next->title }} <x-icon name="arrow"/></span>
+            <span><span><x-title-text :text="$next->title"/></span> <x-icon name="arrow"/></span>
         </a>
     @endif
 </article>

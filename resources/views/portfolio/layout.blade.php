@@ -63,9 +63,22 @@
     <div class="flex flex-wrap items-center gap-3 sm:gap-6">
         <x-social-links :profiles="$profiles"/>
         <a href="{{ route('privacy') }}">Privacy</a>
+        <button type="button" aria-controls="cookie-choice" hidden>Cookievoorkeuren</button>
         <a href="{{ route('admin.index') }}">Beheer</a>
         <a class="circle go-top" href="#top" aria-label="Naar boven"><x-icon name="arrow" class="-rotate-90"/></a>
     </div>
 </footer>
+<aside id="cookie-choice" aria-label="Cookievoorkeuren" data-container="GTM-MNQJRGNT" data-measurement="G-5N7Z5SYHG4" hidden>
+    <div class="shell flex flex-wrap items-center justify-between gap-3">
+        <p>Mag ik met cookies van Google Analytics meten welke pagina’s je bezoekt?
+            <a href="{{ route('privacy') }}#statistieken" class="whitespace-nowrap text-accent underline underline-offset-4">Meer info</a>
+            <strong></strong>
+        </p>
+        <div class="flex flex-wrap gap-3">
+            <button type="button" class="pill" value="denied">Weigeren</button>
+            <button type="button" class="pill" value="granted">Toestaan</button>
+        </div>
+    </div>
+</aside>
 </body>
 </html>

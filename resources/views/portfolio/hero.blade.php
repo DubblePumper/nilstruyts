@@ -5,7 +5,7 @@
     <div class="shell hero-stage">
         <div class="hero-copy">
             <p class="kicker">Foto • Video • Montage • Liveproductie</p>
-            <h1 id="headline" @class(['compact' => Str::length($settings->tagline) > 30])>{{ $settings->tagline }}</h1>
+            <h1 id="headline" @class(['compact' => Str::length($settings->tagline) > 30])><x-title-text :text="$settings->tagline"/></h1>
             <p class="lede">{{ $settings->intro }}</p>
             <div>
                 <a href="#portfolio" class="pill">Bekijk mijn werk <x-icon name="arrow" class="rotate-90"/></a>

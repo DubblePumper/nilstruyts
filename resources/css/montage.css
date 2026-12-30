@@ -50,7 +50,7 @@ html:has(.montage[open]) {overflow: hidden}
     font: 700 clamp(2.5rem, min(10vw, 12vh), 8rem)/1.16 var(--font-display);
     letter-spacing: -.06em;
 }
-.montage-title span {display: block; padding-block: .06em}
+.montage-title > span {display: block; padding-block: .06em}
 .montage-long {font-size: clamp(1.35rem, min(6vw, 6vh), 5rem); max-width: 24em}
 .montage-controls {
     flex-wrap: wrap; padding-top: 0; padding-bottom: max(env(safe-area-inset-bottom), .8rem, 2.2vh);
@@ -97,7 +97,7 @@ html:has(.montage[open]) {overflow: hidden}
     .montage.is-playing .montage-frame {transition: opacity .42s ease-in-out, visibility .42s}
     .montage-frame img {transform: scale(calc(1 + .075 * var(--phase, 0))); transform-origin: 70% 40%}
     .montage-frame:nth-child(even) img {transform: scale(calc(1.075 - .075 * var(--phase, 0)))}
-    .montage-cut[aria-hidden=false] .montage-title span {
+    .montage-cut[aria-hidden=false] .montage-title > span {
         animation: montage-rise .75s cubic-bezier(.15,.83,.31,1) both;
     }
     .montage-cut[aria-hidden=false] .montage-label span::after {

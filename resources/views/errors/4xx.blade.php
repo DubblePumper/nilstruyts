@@ -12,12 +12,12 @@
 <main class="shell detail prose">
     <p class="kicker">Nils Truyts / {{ $exception->getStatusCode() }}</p>
     <h1>{{ match ($exception->getStatusCode()) {
-        403 => 'Geen toegang.',
-        413 => 'Bestand te groot.',
-        419 => 'Je sessie is verlopen.',
-        429 => 'Probeer het over enkele minuten opnieuw.',
-        default => 'Pagina niet gevonden.',
-    } }}</h1>
+        403 => 'Geen toegang',
+        413 => 'Bestand te groot',
+        419 => 'Je sessie is verlopen',
+        429 => 'Probeer het over enkele minuten opnieuw',
+        default => 'Pagina niet gevonden',
+    } }}<span class="period">.</span></h1>
     <a class="pill" href="/">Naar de startpagina</a>
 </main>
 </body>

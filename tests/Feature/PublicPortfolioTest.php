@@ -61,6 +61,54 @@ class PublicPortfolioTest extends TestCase
             ->assertSee('<dialog id="showreel"', false)->assertDontSee('data-open-montage');
     }
 
+    public function test_only_trailing_periods_in_visible_titles_are_accented(): void
+    {
+        $settings = Setting::factory()->create(['tagline' => 'Beleving. In <beeld>.']);
+        $project = Project::factory()->create(['title' => 'Film nr. 1.']);
+        $home = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
+        $this->assertSame('Beleving. In <beeld>.', trim($home->querySelector('h1')->textContent));
+        $this->assertSame('Film nr. 1.', trim($home->querySelector('.work h3')->textContent));
+        $this->assertCount(6, $home->querySelectorAll('h1, h2, .work h3'));
+        foreach ($home->querySelectorAll('h1, h2, .work h3') as $heading) {
+            $this->assertSame('.', $heading->querySelector('.period:last-child')?->textContent);
+            $this->assertCount(1, $heading->querySelectorAll('.period'));
+        }
+
+        $detail = HTMLDocument::createFromString($this->get(route('projects.show', $project->slug))->assertOk()->getContent(), LIBXML_NOERROR);
+        $this->assertSame('Film nr. 1.', trim($detail->querySelector('h1')->textContent));
+        $this->assertSame('.', $detail->querySelector('h1 .period')?->textContent);
+        $settings->update(['tagline' => 'Zonder punt']);
+        $plain = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
+        $this->assertSame('Zonder punt', trim($plain->querySelector('h1')->textContent));
+        $this->assertNull($plain->querySelector('h1 .period'));
+    }
+
+    public function test_only_public_pages_offer_optional_analytics_without_preloading_google(): void
+    {
+        $project = Project::factory()->create();
+        foreach (['/', '/privacy', route('projects.show', $project->slug)] as $url) {
+            $response = $this->get($url)->assertOk()->assertSeeText(['Weigeren', 'Toestaan', 'Cookievoorkeuren'])
+                ->assertDontSee('https://www.googletagmanager.com', false);
+            $policy = $response->headers->get('Content-Security-Policy');
+            $this->assertStringContainsString("script-src 'self' https://www.googletagmanager.com", $policy);
+            $this->assertStringContainsString('https://www.google-analytics.com', $policy);
+            $this->assertStringNotContainsString("'unsafe-inline'", $policy);
+            $this->assertStringNotContainsString("'unsafe-eval'", $policy);
+        }
+        $this->get('/privacy')->assertSeeText('Google Analytics')->assertDontSeeText('Er zijn geen advertentiepixels of analysecookies');
+        $admin = $this->get('/beheer/inloggen')->assertOk()->assertDontSeeText('Cookievoorkeuren');
+        $this->assertStringNotContainsString('google', $admin->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_error_headings_have_a_coloured_period_without_loading_analytics(): void
+    {
+        $this->get('/onbekend')->assertNotFound()
+            ->assertSee('Pagina niet gevonden<span class="period">.</span>', false)
+            ->assertDontSee('GTM-MNQJRGNT');
+        $this->view('errors.5xx')->assertSeeText('De website is tijdelijk niet beschikbaar.')
+            ->assertSee('fill="#0072d4">.</text>', false)->assertDontSee('GTM-MNQJRGNT');
+    }
+
     public function test_social_links_and_home_schema_identify_the_same_profiles(): void
     {
         $this->seed();
@@ -159,7 +207,7 @@ class PublicPortfolioTest extends TestCase
         foreach (['/', '/sitemap.xml', '/projecten/'.$visible->slug] as $path) {
             $this->get($path)->assertOk()->assertDontSee($draft->title)->assertDontSee($draft->slug)->assertDontSee('Verborgen');
         }
-        $this->get('/projecten/'.$draft->slug)->assertNotFound()->assertSee('Pagina niet gevonden.');
+        $this->get('/projecten/'.$draft->slug)->assertNotFound()->assertSeeText('Pagina niet gevonden.');
         $this->get('/projecten/'.$visible->slug)->assertSee($visible->title)->assertDontSee('<film>', false);
         $this->get('/robots.txt')->assertSee(route('sitemap'))->assertSee('Disallow: /beheer');
         $xml = $this->get('/sitemap.xml')->assertSee(route('projects.show', $visible->slug))->getContent();

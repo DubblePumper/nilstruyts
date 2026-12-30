@@ -98,7 +98,7 @@ class ContactTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $this->post('/contact', ['message' => str_repeat('a', 5000)] + self::MESSAGE)->assertSessionHas('received');
         }
-        $this->post('/contact', self::MESSAGE)->assertTooManyRequests()->assertSee('Probeer het over enkele minuten opnieuw.');
+        $this->post('/contact', self::MESSAGE)->assertTooManyRequests()->assertSeeText('Probeer het over enkele minuten opnieuw.');
         $this->assertDatabaseCount(ContactMessage::class, 5);
     }
 

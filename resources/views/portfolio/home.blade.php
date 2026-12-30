@@ -9,7 +9,7 @@
     <div class="section-top">
         <div>
             <p class="kicker">01 / Geselecteerd werk</p>
-            <h2>Mijn portfolio.</h2>
+            <h2>Mijn portfolio<span class="period">.</span></h2>
         </div>
         @if ($categories->isNotEmpty())
             <div class="work-controls">
@@ -43,7 +43,7 @@
                         <span class="circle"><x-icon :name="$item->video ? 'play' : 'external'"/></span>
                     </div>
                     <div class="work-meta">
-                        <h3>{{ $item->title }}</h3>
+                        <h3><x-title-text :text="$item->title"/></h3>
                         <p>{{ $item->role }} @if ($item->year) · {{ $item->year }} @endif</p>
                     </div>
                     <span class="list-category">{{ $item->category }}</span>
@@ -64,14 +64,14 @@
 <section class="shell block-section two-col" id="diensten">
     <div>
         <p class="kicker">02 / Wat ik doe</p>
-        <h2>Diensten.</h2>
+        <h2>Diensten<span class="period">.</span></h2>
     </div>
     <div class="services">
         @forelse ($services as $service)
             <details id="dienst-{{ $service->id }}" @if($loop->first) open @endif>
                 <summary>
                     <x-icon :name="$service->icon()"/>
-                    {{ $service->title }} <x-icon name="plus"/>
+                    <span><x-title-text :text="$service->title"/></span> <x-icon name="plus"/>
                 </summary>
                 <p>{{ $service->description }}</p>
             </details>
@@ -83,7 +83,7 @@
 <section id="over" @class(['shell block-section items-center', 'two-col' => $settings->portrait])>
     <div>
         <p class="kicker">03 / Achter de camera</p>
-        <h2>Over mij.</h2>
+        <h2>Over mij<span class="period">.</span></h2>
         <p class="body-copy">{{ $settings->about }}</p>
         <a class="text-link" href="#contact">Neem contact op <x-icon name="external"/></a>
     </div>

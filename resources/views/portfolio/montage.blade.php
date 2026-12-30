@@ -17,7 +17,7 @@
                         @if ($entry->year) · {{ $entry->year }} @endif
                     </p>
                     <p @class(['montage-title', 'montage-long' => Str::length($entry->title) > 29])>
-                        <span>{{ $entry->title }}</span>
+                        <span><x-title-text :text="$entry->title"/></span>
                     </p>
                 </figcaption>
             </figure>

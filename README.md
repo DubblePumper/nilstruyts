@@ -45,6 +45,7 @@ De opdracht `portfolio:setup` is beperkt tot de lokale omgeving. Ze maakt alleen
 - Kies voor logo, projectbeeld of portret een HTTPS-link of upload JPG, PNG of WebP. Ondersteunde browsers verkleinen bestanden tot 20 MB lokaal. De server accepteert maximaal 2 MB en 4096 × 4096 pixels per bestand en slaat uploads opnieuw op in WebP. Houd rekening met de hostlimieten voor POST en uploads.
 - **Diensten** beheert de lijst op de startpagina en de keuzes in het contactformulier. **Berichten** bevat de contactaanvragen en de verzendstatus. Naam, e-mail en bericht worden versleuteld opgeslagen. Een gekozen dienst en voorkeursdatum staan bovenaan het bericht. De kalender gebruikt de Belgische datum. Een aanvraag reserveert geen tijdslot.
 - De huisstijl gebruikt het V4-logo, het oorspronkelijke icoon, blauw en het systeemlettertype. De drie sfeerbeelden in `public/images` zijn AI-illustraties. Vervang ze in **Projecten** door eigen materiaal.
+- Alleen na toestemming laden de publieke pagina’s Google Analytics via Tag Manager. De keuze blijft 180 dagen bewaard. Via **Cookievoorkeuren** in de voettekst kun je de meting stoppen en de analysecookies verwijderen. Houd `data-container` en `data-measurement` in `resources/views/portfolio/layout.blade.php` gelijk aan de gepubliceerde GTM-container en de bijbehorende GA4-meet-ID.
 
 ## Ontwikkeling en controle
 
